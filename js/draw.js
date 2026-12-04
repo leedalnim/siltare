@@ -183,6 +183,14 @@ const DRAW = {
         for (const o of [-2.4, 2.4]) { ctx.beginPath(); ctx.moveTo(cx + o * 0.5, cy - 7); ctx.quadraticCurveTo(cx + o * 1.6, cy, cx + o * 0.5, cy + 7); ctx.stroke(); }
       }
     },
+    doily: (ctx, W, H, C) => {   // 원형 레이스: 가운데에서 퍼지는 기둥과 고리
+      const cx = W / 2, cy = H / 2, R = Math.max(W, H) * .62;
+      ctx.fillStyle = css(C[0], -0.6); ctx.fillRect(0, 0, W, H); ctx.strokeStyle = css(C[0], 0.08); ctx.lineCap = "round";
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 5, cy + Math.sin(a) * 5); ctx.lineTo(cx + Math.cos(a) * R * .22, cy + Math.sin(a) * R * .22); ctx.stroke(); }
+      [.3, .5, .72].forEach(f => { ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.setLineDash([]); for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * R * .52, cy + Math.sin(a) * R * .52); ctx.lineTo(cx + Math.cos(a) * R * .7, cy + Math.sin(a) * R * .7); ctx.stroke(); }
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8 + Math.PI / 16; ctx.fillStyle = css(C[0], 0.1); ctx.beginPath(); ctx.ellipse(cx + Math.cos(a) * R * .4, cy + Math.sin(a) * R * .4, 2.5, 5, a + Math.PI / 2, 0, Math.PI * 2); ctx.fill(); }
+    },
     filetwalk: (ctx, W, H, C) => {   // 걷는 고양이 필레 커튼: 고양이 몸통 쪽을 그물 칸으로
       const F = typeof FILETS !== "undefined" ? FILETS.filetwalk : null; if (!F) return;
       const s = Math.max(4, Math.min(W / 28, H / 22)), cols = Math.ceil(W / s), rows = Math.ceil(H / s), c0 = Math.max(0, Math.round((F.cols - cols) / 2)), r0 = 24;

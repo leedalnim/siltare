@@ -445,6 +445,7 @@ document.addEventListener("click", e => {
 function crochetChartHTML(pid, cols, hiRow = -1) {
   if (FILETS[pid]) { filetUse(pid); return filetChartHTML(hiRow); }
   if (pid === "butterfly") return bflyChartHTML(hiRow);
+  if (pid === "doily") return doilyChartHTML(hiRow);
   const hexes = chartHexes(cols);
   if (["flower", "amigu", "granny"].includes(pid)) {
     const rr = hiRow >= 0 ? radialRound(pid, hiRow) : { i: -1 }, r = cchartRadialSVG(pid, rr.i);
@@ -614,6 +615,100 @@ function bflyChartHTML(hiRow, opt = {}) {
 document.addEventListener("click", e => {
   const v = e.target.closest("[data-bf-v]"); if (!v) return;
   bfUI.v = v.dataset.bfV;
+  const inSheet = !$("sheet-pat").hidden, panel = inSheet && $("sheet-pat").querySelector(".sheet-panel"), py = panel ? panel.scrollTop : 0;
+  if (inSheet) { renderDetail(); panel.scrollTop = py; } else { const y = scroller().scrollTop; renderCounter(); scroller().scrollTop = y; }
+});
+
+// ---------- 원형 레이스 도일리 ----------
+// 받은 원본 기호 도안(반쪽 그림)을 바탕으로 다시 설계했어요. 16구역이 똑같이 반복되고,
+// 단마다 코 수가 16으로 나눠지며 앞 단과 맞아떨어지게 숫자를 맞췄어요. 1단(16코)은 원본 그대로예요.
+// els: 한 구역(0~1) 안의 기호. g: tr 한길긴 · dtr 두길긴 · sc 짧은 · cl 3코 모아뜨기 · pop 팝콘 · fan 부채(n코) · arc 사슬 고리(n코)
+const DOILY = { rep: 16, ring: 1.6, rounds: [
+  { h: 2.2, n: "16코", t: "사슬 3(한길긴 1로 셈), 고리에 한길긴 15, 사슬 3의 맨 위 코에 빼뜨기 → 16코",
+    els: [{ g: "tr", f: .5 }] },
+  { h: 3, n: "두길긴 16 · 사슬 구멍 16", t: "사슬 6(두길긴 1 + 사슬 2로 셈), *다음 코에 두길긴 1, 사슬 2*를 15번, 사슬 6의 4번째 코에 빼뜨기 → 두길긴 16, 사슬 2 구멍 16",
+    els: [{ g: "dtr", f: .5 }, { g: "arc", f1: .5, f2: 1.5, n: 2, a: 1, b: 1, bulge: .1 }] },
+  { h: 2.2, n: "모아뜨기 16 · 사슬 3 고리 16", t: "빼뜨기 1로 첫 구멍으로, 사슬 3 + 한길긴 2코 모아뜨기(첫 모아뜨기), 사슬 3, *다음 구멍에 3코 모아뜨기, 사슬 3*을 15번, 첫 모아뜨기 위에 빼뜨기 → 모아뜨기 16",
+    els: [{ g: "cl", f: 0 }, { g: "arc", f1: 0, f2: 1, n: 3, a: 1, b: 1, bulge: .15 }] },
+  { h: 1.8, n: "사슬 4 고리 16", t: "빼뜨기 2로 첫 고리 가운데로, 사슬 1, 같은 고리에 짧은 1, 사슬 4, *다음 고리에 짧은 1, 사슬 4*를 15번, 첫 짧은뜨기에 빼뜨기 → 사슬 4 고리 16",
+    els: [{ g: "sc", f: .5, at: 0 }, { g: "arc", f1: .5, f2: 1.5, n: 4, a: 0, b: 0, bulge: 1 }] },
+  { h: 1, n: "80코", t: "빼뜨기로 첫 고리 안으로, 사슬 1, 고리마다 짧은 5, 첫 짧은뜨기에 빼뜨기 → 80코 (구역마다 5코)",
+    els: [0, 1, 2, 3, 4].map(i => ({ g: "sc", f: (i + .5) / 5 })) },
+  { h: 1.6, n: "사슬 5 고리 16", t: "사슬 1, 첫 코에 짧은 1, 사슬 5, 4코 건너, *다음 코에 짧은 1, 사슬 5, 4코 건너*를 15번, 첫 짧은뜨기에 빼뜨기 → 사슬 5 고리 16",
+    els: [{ g: "sc", f: .1, at: 0 }, { g: "arc", f1: .1, f2: 1.1, n: 5, a: 0, b: 0, bulge: 1 }] },
+  { h: 2, n: "96코", t: "빼뜨기로 첫 고리 안으로, 사슬 3(한길긴 1로 셈), 같은 고리에 한길긴 4, 짧은뜨기 위에 한길긴 1, *다음 고리에 한길긴 5, 짧은뜨기 위에 한길긴 1*을 15번, 빼뜨기 → 96코 (구역마다 6코)",
+    els: [0, 1, 2, 3, 4, 5].map(i => ({ g: "tr", f: (i + .5) / 6 })) },
+  { h: 2, n: "128코", t: "사슬 3(한길긴 1로 셈), 다음 코에 한길긴 1, 다음 코에 한길긴 2, *다음 2코에 한길긴 1씩, 다음 코에 한길긴 2*를 끝까지, 빼뜨기 → 128코 (3코마다 1코 늘림, 구역마다 8코)",
+    els: [0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ g: "tr", f: (i + .5) / 8 })) },
+  { h: 2.6, n: "두길긴 32 · 사슬 3 구멍 32", t: "사슬 7(두길긴 1 + 사슬 3으로 셈), 3코 건너, *다음 코에 두길긴 1, 사슬 3, 3코 건너*를 31번, 사슬 7의 4번째 코에 빼뜨기 → 두길긴 32, 사슬 3 구멍 32",
+    els: [{ g: "dtr", f: 1 / 16 }, { g: "dtr", f: 9 / 16 }, { g: "arc", f1: 1 / 16, f2: 9 / 16, n: 3, a: 1, b: 1, bulge: .1 }, { g: "arc", f1: 9 / 16, f2: 17 / 16, n: 3, a: 1, b: 1, bulge: .1 }] },
+  { h: 1.6, n: "사슬 4 고리 32", t: "빼뜨기 2로 첫 구멍 안으로, 사슬 1, 같은 구멍에 짧은 1, 사슬 4, *다음 구멍에 짧은 1, 사슬 4*를 31번, 빼뜨기 → 사슬 4 고리 32",
+    els: [{ g: "sc", f: 5 / 16, at: 0 }, { g: "sc", f: 13 / 16, at: 0 }, { g: "arc", f1: 5 / 16, f2: 13 / 16, n: 4, a: 0, b: 0, bulge: 1 }, { g: "arc", f1: 13 / 16, f2: 21 / 16, n: 4, a: 0, b: 0, bulge: 1 }] },
+  { h: 2, n: "모아뜨기 16 · 짧은 16", t: "빼뜨기로 첫 고리 안으로, 사슬 3 + 2코 모아뜨기(첫 모아뜨기), 사슬 4, 다음 고리에 짧은 1, 사슬 4, *다음 고리에 3코 모아뜨기, 사슬 4, 다음 고리에 짧은 1, 사슬 4*를 15번, 빼뜨기 → 잎(모아뜨기) 16",
+    els: [{ g: "cl", f: 5 / 16 }, { g: "sc", f: 13 / 16, at: .2 }, { g: "arc", f1: 5 / 16, f2: 13 / 16, n: 4, a: 1, b: .2, bulge: .2 }, { g: "arc", f1: 13 / 16, f2: 21 / 16, n: 4, a: .2, b: 1, bulge: .2 }] },
+  { h: 2, n: "팝콘 16 · 짧은 16", t: "빼뜨기로 모아뜨기 위로, 사슬 3 + 한길긴 4로 첫 팝콘, 사슬 4, 짧은뜨기 위에 짧은 1, 사슬 4, *모아뜨기 위에 5코 팝콘, 사슬 4, 짧은뜨기 위에 짧은 1, 사슬 4*를 15번, 빼뜨기 → 팝콘 16",
+    els: [{ g: "pop", f: 5 / 16 }, { g: "sc", f: 13 / 16, at: .2 }, { g: "arc", f1: 5 / 16, f2: 13 / 16, n: 4, a: 1, b: .2, bulge: .2 }, { g: "arc", f1: 13 / 16, f2: 21 / 16, n: 4, a: .2, b: 1, bulge: .2 }] },
+  { h: 2, n: "작은 부채 16", t: "사슬 1, 팝콘 위에 짧은 1, 사슬 2, 짧은뜨기 위에 한길긴 5(작은 부채), 사슬 2, *팝콘 위에 짧은 1, 사슬 2, 짧은뜨기 위에 한길긴 5, 사슬 2*를 15번, 빼뜨기 → 작은 부채 16",
+    els: [{ g: "sc", f: 5 / 16, at: .2 }, { g: "fan", f: 13 / 16, n: 5, spread: 46 }, { g: "arc", f1: 5 / 16, f2: 10 / 16, n: 2, a: .4, b: .3, bulge: 0 }, { g: "arc", f1: 16 / 16, f2: 21 / 16, n: 2, a: .3, b: .4, bulge: 0 }] },
+  { h: 2, n: "사슬 6 고리 32", t: "사슬 1, 짧은뜨기 위에 짧은 1, 사슬 6, 부채 가운데(3번째) 코에 짧은 1, 사슬 6, *짧은뜨기 위에 짧은 1, 사슬 6, 부채 가운데 코에 짧은 1, 사슬 6*을 15번, 빼뜨기 → 사슬 6 고리 32",
+    els: [{ g: "sc", f: 5 / 16, at: 0 }, { g: "sc", f: 13 / 16, at: 0 }, { g: "arc", f1: 5 / 16, f2: 13 / 16, n: 6, a: 0, b: 0, bulge: 1 }, { g: "arc", f1: 13 / 16, f2: 21 / 16, n: 6, a: 0, b: 0, bulge: 1 }] },
+  { h: 2, n: "192코", t: "빼뜨기로 첫 고리 안으로, 사슬 3(한길긴 1로 셈), 같은 고리에 한길긴 5, *다음 고리에 한길긴 6*을 끝까지, 빼뜨기 → 192코 (구역마다 12코)",
+    els: Array.from({ length: 12 }, (_, i) => ({ g: "tr", f: (i + .5) / 12 })) },
+  { h: 1, n: "192코", t: "사슬 1, 코마다 짧은 1, 첫 코에 빼뜨기 → 192코",
+    els: Array.from({ length: 12 }, (_, i) => ({ g: "sc", f: (i + .5) / 12 })) },
+  { h: 3, n: "큰 부채 16 · 사슬 5 고리 16", t: "사슬 1, *짧은 1, 2코 건너, 다음 코에 (두길긴 1, 사슬 1)을 6번 + 두길긴 1 (큰 부채: 두길긴 7), 2코 건너, 짧은 1, 사슬 5, 5코 건너*를 16번, 빼뜨기 → 큰 부채 16 (12코마다 1번)",
+    els: [{ g: "sc", f: .5 / 12, at: 0 }, { g: "fan", f: 3.5 / 12, n: 7, spread: 70, d: true }, { g: "sc", f: 6.5 / 12, at: 0 }, { g: "arc", f1: 6.5 / 12, f2: 12.5 / 12, n: 5, a: 0, b: 0, bulge: .55 }] },
+  { h: 1.2, n: "마무리", t: "빼뜨기로 첫 부채 구멍으로, *부채의 사슬 1 구멍마다 (짧은 1, 피코 1, 짧은 1), 사슬 5 고리에 (짧은 2, 피코 1, 짧은 2)*를 16번, 빼뜨기 후 실을 끊어 정리해요. 피코 = 사슬 3, 첫 사슬에 빼뜨기",
+    els: [{ g: "pico", f: 3.5 / 12, n: 6, spread: 70 }, { g: "pico1", f: 9.5 / 12 }] }
+] };
+function doilyRadii() { let r = DOILY.ring; return DOILY.rounds.map(o => { const a = r; r += o.h; return [a, r]; }); }
+function doilySVG(hi = -1) {
+  const RR = doilyRadii(), Rmax = RR[RR.length - 1][1] + .6, S = 300, u = S / Rmax, C = S + 10, W = C * 2;
+  const P = (th, r) => [C + r * u * Math.sin(th), C - r * u * Math.cos(th)];
+  const deg = th => (th * 180 / Math.PI).toFixed(1), seg = Math.PI * 2 / DOILY.rep;
+  const ink = "#4A3B36", grn = "#3E7A6E", org = "#C98A2E", red = "#B0413E";
+  const post = (x, y, th, h, bars, col) => { const L = h * u, b = Math.max(2.4, u * .32); let d = `M0 0V${-L}M${-b} ${-L}H${b}`; for (let i = 0; i < bars; i++) { const yy = -L * (.42 + i * .2); d += `M${-b * .8} ${yy + b * .5}L${b * .8} ${yy - b * .5}`; } return `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg(th)})" d="${d}" stroke="${col || ink}"/>`; };
+  const dot = (x, y, th, col) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(u * .3).toFixed(1)}" ry="${(u * .18).toFixed(1)}" transform="rotate(${deg(th + Math.PI / 2)} ${x.toFixed(1)} ${y.toFixed(1)})" stroke="${col || ink}" stroke-width="1"/>`;
+  let s = "", bands = "";
+  DOILY.rounds.forEach((o, ri) => {
+    const [r0, r1] = RR[ri], up = hi >= 0 && ri > hi;
+    const circ = r => `M${(C - r * u).toFixed(1)} ${C}a${(r * u).toFixed(1)} ${(r * u).toFixed(1)} 0 1 0 ${(2 * r * u).toFixed(1)} 0a${(r * u).toFixed(1)} ${(r * u).toFixed(1)} 0 1 0 ${(-2 * r * u).toFixed(1)} 0Z`;
+    if (ri === hi) bands += `<path d="${circ(r1)}${circ(r0)}" fill="#B9A0FF" fill-opacity=".42" stroke="#7B5CE0" stroke-width="1.2" fill-rule="evenodd"/>`;
+    let g = "";
+    for (let k = 0; k < DOILY.rep; k++) {
+      const th0 = k * seg;
+      o.els.forEach(e => {
+        const th = th0 + (e.f || 0) * seg;
+        if (e.g === "tr" || e.g === "dtr") { const [x, y] = P(th, r0); g += post(x, y, th, o.h * .92, e.g === "dtr" ? 2 : 1); }
+        else if (e.g === "sc") { const [x, y] = P(th, r0 + o.h * (e.at != null ? e.at : .5) + (e.at === 0 ? .15 : 0)), z = u * .32; g += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg(th)})" d="M${-z} ${-z}L${z} ${z}M${z} ${-z}L${-z} ${z}" stroke="${ink}" stroke-width="1.4"/>`; }
+        else if (e.g === "cl" || e.g === "pop") { const [x, y] = P(th, r0 + o.h * .48), a = u * (e.g === "pop" ? .5 : .32), b = o.h * u * .44, col = e.g === "pop" ? org : grn;
+          g += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg(th)})" stroke="${col}" stroke-width="1.2"><ellipse rx="${a.toFixed(1)}" ry="${b.toFixed(1)}"/><path d="M0 ${b.toFixed(1)}V${(-b).toFixed(1)}${e.g === "pop" ? `M${(-a * .5).toFixed(1)} ${(b * .8).toFixed(1)}Q${(-a * .75).toFixed(1)} 0 ${(-a * .5).toFixed(1)} ${(-b * .8).toFixed(1)}M${(a * .5).toFixed(1)} ${(b * .8).toFixed(1)}Q${(a * .75).toFixed(1)} 0 ${(a * .5).toFixed(1)} ${(-b * .8).toFixed(1)}` : ""}"/></g>`; }
+        else if (e.g === "fan") { const [x, y] = P(th, r0); for (let i = 0; i < e.n; i++) { const a = th + ((i / (e.n - 1)) - .5) * e.spread * Math.PI / 180; g += post(x, y, a, o.h * .95, e.d ? 2 : 1, red); } }
+        else if (e.g === "pico" || e.g === "pico1") { const n = e.n || 1; for (let i = 0; i < n; i++) { const a = n > 1 ? th + (((i + .5) / n) - .5) * e.spread * Math.PI / 180 * .8 : th, rr = n > 1 ? RR[ri - 1][1] + .25 : r0 + .5; const [x, y] = P(a, rr); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(u * .3).toFixed(1)}" stroke="${ink}" stroke-width="1"/>`; } }
+        else if (e.g === "arc") {
+          const ta = th0 + e.f1 * seg, tb = th0 + e.f2 * seg, ra = r0 + o.h * e.a, rb = r0 + o.h * e.b, rm = r0 + o.h * (e.bulge > .5 ? e.bulge : Math.max(e.a, e.b) + e.bulge * .5);
+          for (let i = 1; i <= e.n; i++) { const t = i / (e.n + 1), q = (1 - t) * (1 - t), w = 2 * t * (1 - t), z = t * t, tt = ta + (tb - ta) * t, rr = q * ra + w * rm + z * rb; const [x, y] = P(tt, rr); g += dot(x, y, tt); }
+        }
+      });
+    }
+    s += `<g${up ? ' opacity=".22"' : ""}>${g}</g>`;
+    if (hi >= 0 && ri < hi && ri === hi - 1) bands = `<circle cx="${C}" cy="${C}" r="${r1 * u}" fill="#2FA36E" fill-opacity=".16"/>` + bands;
+  });
+  const ring = `<circle cx="${C}" cy="${C}" r="${DOILY.ring * u * .6}" stroke="${ink}" stroke-width="1.4"/>`;
+  return `<svg class="filet-svg doily-svg" viewBox="0 0 ${W} ${W}" role="img" aria-label="원형 레이스 도일리 기호 도안, 16구역 ${DOILY.rounds.length}단" fill="none" stroke-linecap="round" stroke-width="1.5">${bands}${ring}${s}</svg>`;
+}
+const dlUI = { v: "chart" };
+function doilyChartHTML(hiRow, opt = {}) {
+  const N = DOILY.rounds.length, cur = hiRow >= 0 ? Math.min(hiRow, N) : -1, v = dlUI.v;
+  const seg = opt.noSeg ? "" : `<div class="seg" role="group" aria-label="도안 보기">${[["chart", "다시 그린 도안"], ["img", "원본"]].map(([k, n]) => `<button type="button" data-dl-v="${k}" aria-pressed="${v === k}">${n}</button>`).join("")}</div>`;
+  const zoom = `<button type="button" class="ghost-btn" data-filet-z aria-pressed="${filetUI.scale > 1.05}">${filetUI.scale > 1.05 ? "− 화면에 맞추기" : "＋ 크게 보기"}</button>`;
+  if (v === "img") return `<div class="cchart filet"><div class="filet-tools">${seg}${zoom}</div><div class="cchart-card filet-scroll" data-filet-scroll style="--fz:${filetUI.scale}"><img class="filet-svg" src="images/ref/doily-chart.webp" alt="원형 레이스 원본 기호 도안 (반쪽)"></div><p class="cc-cap">받은 원본 도안(반쪽)이에요. 기호가 영국식이라 double crochet = 짧은뜨기, treble = 한길긴뜨기, double treble = 두길긴뜨기예요. 이미지가 작아 2단부터는 숫자를 읽을 수 없어서, '다시 그린 도안'은 이 모양을 따라 코 수가 맞게 새로 짰어요.</p></div>`;
+  const now = cur >= 0 && cur < N ? `<div class="filet-now"><b>${cur + 1}단</b> · ${DOILY.rounds[cur].n}</div>` : cur >= N ? `<p class="cc-cap">모든 단을 다 떴어요!</p>` : "";
+  return `<div class="cchart filet"><div class="filet-tools">${seg}${zoom}</div>${now}<div class="cchart-card filet-scroll" data-filet-scroll style="--fz:${filetUI.scale}">${doilySVG(cur < N ? cur : -1)}</div><p class="cc-cap">${cur >= 0 ? "초록 = 다 뜬 단 · 보라 띠 = 지금 단 · 흐림 = 아직이에요. " : ""}가운데 고리부터 바깥으로 떠요. 16구역이 똑같이 반복돼요. ┬ 한길긴 · 사선 2개 = 두길긴 · × 짧은 · ○ 사슬 · <b style="color:#3E7A6E">잎</b> 3코 모아뜨기 · <b style="color:#C98A2E">통통한 잎</b> 5코 팝콘 · <b style="color:#B0413E">빨강</b> 부채.</p></div>`;
+}
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-dl-v]"); if (!v) return;
+  dlUI.v = v.dataset.dlV;
   const inSheet = !$("sheet-pat").hidden, panel = inSheet && $("sheet-pat").querySelector(".sheet-panel"), py = panel ? panel.scrollTop : 0;
   if (inSheet) { renderDetail(); panel.scrollTop = py; } else { const y = scroller().scrollTop; renderCounter(); scroller().scrollTop = y; }
 });
