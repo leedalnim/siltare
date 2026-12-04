@@ -7,6 +7,7 @@ function ctrViews(s, rx) {
   if (s.pid === "cat") return { kind, list: [["chart", "도안"], ["rows", "단별 읽기"]] };
   // 필레 커튼: 칸 도안이 전부라 도안 보기들을 맨 위 탭으로 바로 골라요
   if (s.pid === "filetcat") return { kind, list: [["dot", "방안 도안"], ["img", "원본"], ["photo", "완성 사진"], ["rows", "단별 읽기"]] };
+  if (s.pid === "butterfly") return { kind, list: [["chart", "기호 도안"], ["plan", "구성도"], ["photo", "완성 사진"], ["rows", "단별 읽기"]] };
   return { kind, list: [["pat", "무늬 확대"], ["chart", chartLabel(s.craft, s.pid)], ...(kind === "meas" ? [["all", "전체 편물"]] : []), ["rows", "단별 읽기"]] };
 }
 function ctrChartBody(s, rx, info) {
@@ -34,12 +35,13 @@ function progressHTML(s, rx, info) {
   const bar = `<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${s.target}" aria-valuenow="${Math.min(s.row, s.target)}" aria-label="진행률"><i style="width:${pct}%"></i></div>`;
   const { kind, list } = ctrViews(s, rx);
   const defView = s.pid === "cat" ? "chart" : s.pid === "filetcat" ? (["dot", "img", "photo"].includes(filetUI.v) ? filetUI.v : "dot") : "pat";
-  const view = list.some(v => v[0] === ctrUI.view) ? ctrUI.view : defView;
+  const view = list.some(v => v[0] === ctrUI.view) ? ctrUI.view : list.some(v => v[0] === defView) ? defView : list[0][0];
   const seg = `<div class="seg cv-seg" role="group" aria-label="보기 방식">${list.map(([k, n]) => `<button type="button" data-cv="${k}" aria-pressed="${view === k}">${n}</button>`).join("")}</div>`;
   const total = kind === "once" ? (rx.setup || []).length + rx.rows.length : s.target;
   let body = "", stats = `<div class="prog-stats"><b>${Math.min(s.row, total)} / ${total}단</b><span>${pct}%</span></div>`;
   if (s.pid === "filetcat") filetUI.flip = FLIP_NEXT[s.flip] ? s.flip : filetFlipDefault();   // 이 카운터의 뒤집은 면 설정
   if (s.pid === "filetcat" && ["dot", "img", "photo"].includes(view)) { filetUI.v = view; body = filetChartHTML(info.done ? -1 : s.row, { noSeg: true, noNow: true }); }
+  else if (s.pid === "butterfly" && ["chart", "plan", "photo"].includes(view)) { bfUI.v = view; body = bflyChartHTML(info.done ? -1 : s.row, { noSeg: true }); }
   else if (view === "rows") body = ctrRowsHTML(s, rx, info, kind);
   else if (view === "pat") body = `<canvas class="prog-cv pw" data-pw="${s.id}" style="height:280px" role="img" aria-label="무늬 확대: ${s.row}단까지 떴어요"></canvas><p class="cc-cap">초록 = 다 뜬 단, 밝은 줄 = 지금 단, 흐림 = 아직이에요. +1을 누르면 지금 단이 한 줄 올라가요.</p>`;
   else if (view === "chart") body = ctrChartBody(s, rx, info);

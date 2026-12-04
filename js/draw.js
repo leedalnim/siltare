@@ -194,6 +194,26 @@ const DRAW = {
         else { ctx.strokeStyle = css(C[0], -0.05); ctx.lineWidth = Math.max(1, s * 0.18); ctx.strokeRect(x + s * .12, y + s * .12, s * .76, s * .76); }
       } }
     },
+    butterfly: (ctx, W, H, C) => {   // 나비 레이스: 칸(채움·빈칸) 위에 사슬 날개와 짧은뜨기 몸통
+      const B = typeof BF_ROW !== "undefined" ? BF_ROW : null; if (!B) return;
+      const s = Math.max(9, Math.min(W / 9, H / 7.5)), ord = ["m2", "m3", "m4", "m5", "m6", "m7"], x0 = (W - 7 * s) / 2 - 7 * s * Math.ceil(W / (14 * s)), rows = Math.ceil(H / s) + 1;
+      ctx.fillStyle = css(C[0], -0.6); ctx.fillRect(0, 0, W, H);
+      for (let r = 0; r < rows; r++) {
+        const m = ord[(r + 3) % 6], cells = B[m].c, y = H - (r + 1) * s + s * .5;
+        for (let ox = x0; ox < W; ox += 7 * s) {
+          for (let c = 0; c < 7; c++) {
+            const x = ox + c * s;
+            if (cells[c] === "F") { ctx.fillStyle = css(C[0], 0.06); ctx.fillRect(x + .3, y + .3, s - .6, s - .6); }
+            else if (cells[c] === "o") { ctx.strokeStyle = css(C[0], -0.05); ctx.lineWidth = Math.max(1, s * .16); ctx.strokeRect(x + s * .1, y + s * .1, s * .8, s * .8); }
+          }
+          ctx.strokeStyle = css(C[0], 0.1); ctx.lineWidth = Math.max(1.2, s * .13); ctx.beginPath();
+          if (m === "m4" || m === "m6") { ctx.moveTo(ox + 2 * s, y); ctx.lineTo(ox + 3.5 * s, y + s * .85); ctx.lineTo(ox + 5 * s, y); }
+          if (m === "m5") { ctx.moveTo(ox + s, y); ctx.quadraticCurveTo(ox + 2.2 * s, y - s * .1, ox + 2.9 * s, y + s * .5); ctx.moveTo(ox + 6 * s, y); ctx.quadraticCurveTo(ox + 4.8 * s, y - s * .1, ox + 4.1 * s, y + s * .5); }
+          ctx.stroke();
+          if (m === "m5") { ctx.fillStyle = css(C[0], 0.1); ctx.beginPath(); ctx.ellipse(ox + 3.5 * s, y + s * .5, s * .7, s * .22, 0, 0, Math.PI * 2); ctx.fill(); }
+        }
+      }
+    },
     moss: (ctx, W, H, C) => cgrid(W, H, CH, (i, j, px, py) => { if (md(i + j, 2)) scSt(ctx, px, py, CW, CH, C[0]); else chain(ctx, px + CW / 2, py + CH * 0.45, CW * 0.42, 0, mix(C[0], -0.1)); }),
     granny: (ctx, W, H, C) => {
       const T = 92, ox = (W - T * Math.ceil(W / T)) / 2, oy = (H - T * Math.ceil(H / T)) / 2;

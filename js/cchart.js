@@ -355,6 +355,7 @@ document.addEventListener("click", e => {
 });
 function crochetChartHTML(pid, cols, hiRow = -1) {
   if (pid === "filetcat") return filetChartHTML(hiRow);
+  if (pid === "butterfly") return bflyChartHTML(hiRow);
   const hexes = chartHexes(cols);
   if (["flower", "amigu", "granny"].includes(pid)) {
     const rr = hiRow >= 0 ? radialRound(pid, hiRow) : { i: -1 }, r = cchartRadialSVG(pid, rr.i);
@@ -412,3 +413,118 @@ function filetRowsHTML(cur) {
   if (restFrom <= F.rows) h += `<details class="fr-fold"><summary>나머지 ${restFrom}~${F.rows}단 보기</summary><ol class="fr-list">${Array.from({ length: F.rows - restFrom + 1 }, (_, i) => `<li>${row(restFrom + i)}</li>`).join("")}</ol></details>`;
   return h + `<p class="cc-cap">■ 채움 · □ 빈칸 · ═ 넓은 빈칸 · V 레이스 (2칸짜리는 1묶음으로 셈). 숫자는 이어지는 묶음 수예요.</p></div>`;
 }
+
+// ---------- 나비 레이스 귀마개 머리띠 ----------
+// 받은 원본 기호 도안: 한 단 22코(7칸, 칸 = 3코), 2~7단 6단이 나비 하나. 머리띠 전체는
+// 뾰족한 끝(늘림) → 귀 덮개(한길긴 꽉 채움) → 나비 레이스 → 귀 덮개 → 뾰족한 끝(줄임) → 끈 순서로 한 장에 떠요.
+const BFLY = { tip: 6, ear: 8, rep: 4, tie: 50 };
+// 나비 무늬 한 줄씩: o = 빈 칸, F = 채운 칸, 가운데 나비 부분은 따로 그려요
+const BF_ROW = {
+  m1: { c: "ooooooo", t: "□ 7칸 (모두 빈 칸)" },
+  m2: { c: "oooFooo", t: "□ 3 · ■ 1 · □ 3" },
+  m3: { c: "ooFoFoo", t: "□ 2 · ■ 1 · □ 1 · ■ 1 · □ 2" },
+  m4: { c: "oF---Fo", t: "□ 1 · ■ 1 · 나비 아랫날개 · ■ 1 · □ 1", d: "사슬 5로 시작해 □ 1칸, ■ 1칸을 뜨고 나비 아랫날개: 사슬 4, 앞단 가운데 빈 칸 구멍에 짧은 1, 사슬 4 (그 사이 ■ 두 칸 위는 건너뛰어요). 이어서 ■ 1칸, □ 1칸" },
+  m5: { c: "F-----F", t: "■ 1 · 나비 몸통 · ■ 1", d: "사슬 3(한길긴 1로 셈)으로 시작해 사슬 구멍에 한길긴 2, 다음 한길긴 위에 1 (■). 나비 몸통: 사슬 5, 앞단 첫 사슬 4 고리에 짧은 1, 짧은뜨기 위에 짧은 1, 다음 사슬 4 고리에 짧은 1, 사슬 5. 이어서 ■ 1칸" },
+  m6: { c: "oF---Fo", t: "□ 1 · ■ 1 · 나비 윗날개 · ■ 1 · □ 1", d: "사슬 5로 시작해 □ 1칸, 이어서 ■: 앞단 한길긴 위에 한길긴 1을 뜨고 사슬 5 고리에 한길긴 3. 나비 윗날개: 사슬 4, 짧은뜨기 3코 중 가운데 코에 짧은 1, 사슬 4. 다음 사슬 5 고리에 한길긴 3, 다음 한길긴 위에 1 (■), □ 1칸" },
+  m7: { c: "ooFoFoo", t: "□ 2 · ■ 1 · □ 1 · ■ 1 · □ 2", d: "사슬 5로 시작해 □ 2칸, 앞단 사슬 4 고리에 한길긴 3 (■), 사슬 2 (□), 다음 사슬 4 고리에 한길긴 3, 다음 한길긴 위에 1 (■), □ 2칸" }
+};
+// 머리띠 전체 단 목록: [{ t, d, sec: 구역, m: 나비 도안의 줄 번호(0~6, 레이스 구역만) }]
+function bflyRows() {
+  const B = BFLY, out = [], add = (sec, d, m) => out.push({ k: out.length + 1, sec, d, m });
+  add("tip", "사슬 6, 바늘에서 4번째 사슬부터 한길긴 3 → 4코 (기둥 사슬 3을 1코로 세요). 뾰족한 끝이에요");
+  let n = 4;
+  for (let i = 2; i < B.tip; i++) { n += 4; add("tip", `사슬 3, 뒤집어 첫 코에 한길긴 2, 끝 코 전까지 한길긴 1씩, 마지막 코(기둥 사슬 맨 위)에 한길긴 3 → ${n}코`); }
+  add("tip", "사슬 3, 뒤집어 첫 코에 한길긴 1, 끝 코 전까지 한길긴 1씩, 마지막 코에 한길긴 2 → 22코");
+  for (let i = 1; i <= B.ear; i++) add("ear", `사슬 3, 뒤집어 다음 코부터 끝까지 한길긴 → 22코 (귀 덮개 ${i}/${B.ear})`);
+  add("lace", "사슬 5(한길긴 1 + 사슬 2로 셈), 뒤집어 2코 건너 한길긴 1, *사슬 2, 2코 건너 한길긴 1*을 끝까지 → □ 7칸 (한길긴 8개)", 0);
+  for (let r = 1; r <= B.rep; r++) ["m2", "m3", "m4", "m5", "m6", "m7"].forEach((m, j) => {
+    const R = BF_ROW[m]; add("lace", `[나비 ${r}/${B.rep} · ${j + 1}/6단] ${R.d || R.t}`, j + 1);
+  });
+  add("lace", `[마무리] ${BF_ROW.m2.t}`, 1);
+  add("lace", `[마무리] ${BF_ROW.m1.t}`, 0);
+  add("ear", "사슬 3, 뒤집어 사슬 구멍마다 한길긴 2, 한길긴 위에 한길긴 1 → 22코 (귀 덮개 1/" + B.ear + ")");
+  for (let i = 2; i <= B.ear; i++) add("ear", `사슬 3, 뒤집어 다음 코부터 끝까지 한길긴 → 22코 (귀 덮개 ${i}/${B.ear})`);
+  add("tip", "빼뜨기 1로 1코 건너가서 사슬 3, 마지막 1코는 남기고 한길긴 → 20코");
+  for (n = 16; n >= 4; n -= 4) add("tip", `빼뜨기 2로 2코 건너가서 사슬 3, 마지막 2코는 남기고 한길긴 → ${n}코`);
+  add("tie", `끝에서 그대로 사슬 ${B.tie}(약 30cm), 바늘에서 두 번째 사슬부터 빼뜨기로 되돌아와 끈 하나를 만들어요`);
+  add("tie", `처음 뜬 뾰족한 끝(1단) 가운데에 실을 새로 걸고 사슬 ${B.tie} + 빼뜨기로 두 번째 끈을 만들어요`);
+  return out;
+}
+const bfUI = { v: "chart" };
+const BF_SEC = { tip: "뾰족한 끝", ear: "귀 덮개", lace: "나비 레이스", tie: "끈" };
+// 기호 도안: 빈 칸 한 줄 + 나비 6단. 겉면에서 본 모양, 아래가 첫 줄이에요
+function bflyChartSVG(hi) {
+  const u = 15, h = 44, L = 30, T = 10, Rm = 56, rows = ["m1", "m2", "m3", "m4", "m5", "m6", "m7"];
+  const W = L + 21 * u + Rm, H = T + rows.length * h + 12, X = st => L + st * u;
+  const dc = (x, yb, yt) => `<path d="M${x} ${yb}V${yt}M${x - 4.5} ${yt}H${x + 4.5}M${x - 3.2} ${(yb + yt) / 2 + 3}L${x + 3.2} ${(yb + yt) / 2 - 3}"/>`;
+  const ch = (x, y) => `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3" ry="1.9" stroke-width="1.3"/>`;
+  const sc = (x, y) => `<path d="M${x - 3.6} ${y - 3.6}l7.2 7.2M${x + 3.6} ${y - 3.6}l-7.2 7.2" stroke-width="2"/>`;
+  const chain = (x1, y1, x2, y2, n, bend = 0) => {   // 사슬 n코를 (x1,y1)→(x2,y2) 사이에 고르게, bend만큼 휘게
+    let o = ""; const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - bend;
+    for (let i = 1; i <= n; i++) { const t = i / (n + 1), a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t; o += ch(a * x1 + b * mx + c * x2, a * y1 + b * my + c * y2); }
+    return o;
+  };
+  let s = "";
+  rows.forEach((m, ri) => {
+    const yb = T + (rows.length - ri) * h - 4, yt = yb - h + 10, cur = ri === hi, dn = hi >= 0 && ri < hi, up = hi >= 0 && ri > hi;
+    if (dn) s += `<rect x="${L - 10}" y="${yt - 6}" width="${21 * u + 20}" height="${h}" rx="6" fill="#2FA36E" fill-opacity=".2" stroke="none"/>`;
+    if (cur) s += `<rect x="${L - 10}" y="${yt - 6}" width="${21 * u + 20}" height="${h}" rx="6" fill="#B9A0FF" fill-opacity=".38" stroke="#7B5CE0" stroke-width="1.6"/>`;
+    let g = "";
+    const cells = BF_ROW[m].c, posts = new Set([0]);
+    for (let c = 0; c < 7; c++) {
+      const a = c * 3;
+      if (cells[c] === "o") { posts.add(a); posts.add(a + 3); g += ch(X(a + 1), yt + 2) + ch(X(a + 2), yt + 2); }
+      else if (cells[c] === "F") [a, a + 1, a + 2, a + 3].forEach(p => posts.add(p));
+    }
+    posts.forEach(p => { g += dc(X(p), yb, yt); });
+    const ym = (yb + yt) / 2;
+    if (m === "m4" || m === "m6") g += chain(X(6), yt, X(10.5), yb - 4, 4) + sc(X(10.5), yb - 4) + chain(X(10.5), yb - 4, X(15), yt, 4);
+    if (m === "m5") g += chain(X(3), yt, X(8.3), ym, 5, 6) + sc(X(8.3), ym) + sc(X(10.5), ym) + sc(X(12.7), ym) + chain(X(12.7), ym, X(18), yt, 5, 6);
+    s += `<g${up ? ' opacity=".3"' : ""}>${g}</g>`;
+    s += `<text x="${L + 21 * u + 12}" y="${ym + 4}" font-size="11" stroke="none" fill="${dn ? "#1B7F52" : "currentColor"}"${up ? ' opacity=".3"' : ""}>${dn ? "✓" : ri === 0 ? "빈 칸" : `나비 ${ri}`}</text>`;
+  });
+  return `<svg class="cchart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="나비 레이스 기호 도안: 빈 칸 한 줄과 나비 6단" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+}
+// 구성도: 머리띠를 펼친 모양. 왼쪽 끈부터 오른쪽 끈까지, 지금 뜨는 곳에 표시
+function bflyPlanSVG(cur) {
+  const R = bflyRows(), N = R.filter(r => r.sec !== "tie").length, x0 = 34, len = 292, y = 48, hw = 24, W = x0 * 2 + len, H = 150;
+  const X = k => x0 + (k - 1) / (N - 1) * len, tipN = BFLY.tip, earN = BFLY.ear;
+  const a = X(tipN), b = X(tipN + earN), c = X(N - tipN - earN + 2), d = X(N - tipN + 1);
+  const col = "#F2E3DA", ink = "#3A3346";
+  let s = `<path d="M${x0 - 34} ${y + 30}Q${x0 - 20} ${y + 6} ${x0} ${y}" stroke="${ink}" stroke-width="2" fill="none"/><path d="M${W - x0 + 34} ${y + 30}Q${W - x0 + 20} ${y + 6} ${W - x0} ${y}" stroke="${ink}" stroke-width="2" fill="none"/>`;
+  s += `<path d="M${x0} ${y - 5}L${a} ${y - hw}H${d}L${W - x0} ${y - 5}V${y + 5}L${d} ${y + hw}H${a}L${x0} ${y + 5}Z" fill="${col}" stroke="${ink}" stroke-width="1.6"/>`;
+  s += `<rect x="${a}" y="${y - hw}" width="${b - a}" height="${hw * 2}" fill="#D8C2B4"/><rect x="${c}" y="${y - hw}" width="${d - c}" height="${hw * 2}" fill="#D8C2B4"/>`;
+  for (let r = 0; r < BFLY.rep; r++) {   // 나비 자리
+    const cx = X(tipN + earN + 2 + r * 6 + 3), w = (X(2) - X(1)) * 1.9;
+    s += `<g fill="#fff" stroke="${ink}" stroke-width="1.2"><path d="M${cx} ${y}C${cx - w} ${y - 20} ${cx - w * 1.5} ${y - 4} ${cx - w * .9} ${y}C${cx - w * 1.5} ${y + 4} ${cx - w} ${y + 20} ${cx} ${y}Z"/><path d="M${cx} ${y}C${cx + w} ${y - 20} ${cx + w * 1.5} ${y - 4} ${cx + w * .9} ${y}C${cx + w * 1.5} ${y + 4} ${cx + w} ${y + 20} ${cx} ${y}Z"/></g>`;
+  }
+  const lab = (x, t, sub, lv = 0) => { const ty = y + hw + 17 + lv * 30; return (lv ? `<path d="M${x} ${y + hw + 2}V${ty - 12}" stroke="#B5ADBF" stroke-width="1"/>` : "") + `<text x="${x}" y="${ty}" font-size="12" text-anchor="middle" fill="${ink}" font-weight="700">${t}</text><text x="${x}" y="${ty + 13}" font-size="10.5" text-anchor="middle" fill="#6F6A7E">${sub}</text>`; };
+  s += lab((x0 + a) / 2, "끝", `1~${tipN}단`, 1) + lab((a + b) / 2, "귀 덮개", `${tipN + 1}~${tipN + earN}단`) + lab((b + c) / 2, `나비 ${BFLY.rep}개`, `${tipN + earN + 1}~${N - tipN - earN}단`)
+    + lab((c + d) / 2, "귀 덮개", `${N - tipN - earN + 1}~${N - tipN + 1}단`) + lab((d + W - x0) / 2, "끝", `~${N}단`, 1);
+  s += `<text x="${x0 - 26}" y="${y + 40}" font-size="11" fill="#6F6A7E">끈</text><text x="${W - x0 + 14}" y="${y + 40}" font-size="11" fill="#6F6A7E">끈</text>`;
+  if (cur >= 0) {
+    const k = Math.min(cur + 1, N), done = cur >= N, xm = X(k);
+    if (cur > 0) s += `<rect x="${x0}" y="${y - hw - 4}" width="${X(Math.min(cur, N)) - x0}" height="${hw * 2 + 8}" fill="#2FA36E" fill-opacity=".22"/>`;
+    if (!done) s += `<path d="M${xm} ${y - hw - 8}V${y + hw + 4}" stroke="#7B5CE0" stroke-width="3"/><text x="${xm}" y="${y - hw - 12}" font-size="12" font-weight="700" text-anchor="middle" fill="#7B5CE0">지금 ${k}단</text>`;
+    else if (cur < R.length) s += `<text x="${W / 2}" y="${y - hw - 12}" font-size="11" font-weight="700" text-anchor="middle" fill="#7B5CE0">편물 완성! 끈을 달아요</text>`;
+  }
+  return `<svg class="cchart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="머리띠 구성도: 끝, 귀 덮개, 나비 레이스, 귀 덮개, 끝">${s}</svg>`;
+}
+// 지금 단(전체 단 번호, 0부터)이 나비 도안의 몇째 줄인지. 레이스 구역이 아니면 -1
+function bflyChartRow(cur) { const r = cur >= 0 && bflyRows()[cur]; return r && r.sec === "lace" ? r.m : -1; }
+function bflyChartHTML(hiRow, opt = {}) {
+  const R = bflyRows(), cur = hiRow >= 0 ? Math.min(hiRow, R.length) : -1, v = bfUI.v, now = cur >= 0 && cur < R.length ? R[cur] : null;
+  const seg = opt.noSeg ? "" : `<div class="seg" role="group" aria-label="도안 보기">${[["chart", "기호 도안"], ["plan", "구성도"], ["photo", "완성 사진"]].map(([k, n]) => `<button type="button" data-bf-v="${k}" aria-pressed="${v === k}">${n}</button>`).join("")}</div>`;
+  const orig = `<button type="button" class="src-btn" data-photo="images/ref/butterflyband-chart.png" data-photo-name="나비 레이스" data-photo-kind="원본 도안">원본 도안 보기</button>`;
+  if (v === "photo") return `<div class="cchart">${seg}${photoFigure("images/ref/butterflyband.webp", "나비 레이스 머리띠", "같은 나비 레이스로 뜬 머리띠예요. 귀마개로 쓰려면 양 끝을 한길긴뜨기로 채워 귀를 덮어요.")}</div>`;
+  if (v === "plan") return `<div class="cchart">${seg}<div class="cchart-card scroll">${bflyPlanSVG(cur)}</div><p class="cc-cap">${now ? `지금은 ${BF_SEC[now.sec]} 부분이에요. ` : ""}뾰족한 한쪽 끝부터 반대쪽 끝까지 한 장으로 이어 떠요. 진한 부분(귀 덮개)은 한길긴뜨기로 꽉 채워 귀를 가려요. 머리 크기에 맞게 나비 수(3~5개)나 귀 덮개 단수를 바꿔도 돼요.</p></div>`;
+  const hi = bflyChartRow(cur);
+  const where = cur < 0 ? "" : cur >= R.length ? "모든 단을 다 떴어요! " : hi >= 0 ? `지금 단은 ${hi === 0 ? "빈 칸 줄" : `나비 ${hi}번째 줄`}이에요. 초록 ✓ = 다 뜬 줄, 보라 = 지금 줄이에요. ` : `지금은 ${BF_SEC[now.sec]} 부분이라 이 도안은 쓰지 않아요. '구성도'에서 위치를 볼 수 있어요. `;
+  return `<div class="cchart">${seg}<div class="cchart-card scroll">${bflyChartSVG(hi)}</div><p class="cc-cap">${where}나비 1~6줄을 ${BFLY.rep}번 반복해요. 한 칸 = 3코: <b>□</b> 빈 칸은 한길긴 1 + 사슬 2, <b>■</b> 채운 칸은 한길긴 3. 기호: 사선 그은 기둥 = 한길긴뜨기 · ○ = 사슬 · × = 짧은뜨기. 무늬가 좌우 대칭이라 왕복으로 떠도 읽는 방향은 상관없어요.</p>${orig}</div>`;
+}
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-bf-v]"); if (!v) return;
+  bfUI.v = v.dataset.bfV;
+  const inSheet = !$("sheet-pat").hidden, panel = inSheet && $("sheet-pat").querySelector(".sheet-panel"), py = panel ? panel.scrollTop : 0;
+  if (inSheet) { renderDetail(); panel.scrollTop = py; } else { const y = scroller().scrollTop; renderCounter(); scroller().scrollTop = y; }
+});
