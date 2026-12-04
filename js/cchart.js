@@ -257,6 +257,91 @@ const FILETCAT = { src: "images/ref/catfiletblanket.png", x0: 33.33, x1: 326.36,
     ".##########################.##########################.",
     "......................................................."
   ] };
+const FILETWALK = { name: "걷는 고양이 필레 커튼", src: "images/ref/walkcat-chart.webp", iw: 721, ih: 916, vb: "30 10 670 900", x0: 43.40, x1: 683.00, y0: 20.5, y1: 906.32, cols: 52, rows: 72, topDown: true,
+  grid: [
+    "####################################################",
+    "....................................................",
+    "##...###...###...###...###...###...###...###...###..",
+    "###.#####.#####.#####.#####.#####.#####.#####.#####.",
+    "###.#####.#####.#####.#####.#####.#####.#####.#####.",
+    "####################################################",
+    "....................................................",
+    "............#...#........##...#######.......#.....#.",
+    ".........#..##..##.###....#####.............##..#..#",
+    "....##...##.##..##..###..##..#..##....##.....#..##.#",
+    ".....##...#..#...#.....##...#..##....##..##.....##.#",
+    "..##...........##....##...###.......##....##.....#..",
+    "...##..###.......#####...###.......##........#....#.",
+    "..........#######...#.#....#.......##.........#...#.",
+    ".....###............#.##...#.......##.......#..#..##",
+    "....###.........####..##...........##...###..#..#.##",
+    "...............###.#...#..#........###...###....#..#",
+    "..................#.#....##.........##.......##..#.#",
+    ".............##...#.##...##.........###........###.#",
+    "............##......##...#...........##..........#.#",
+    ".................#...#...............###...........#",
+    "................##....................##...........#",
+    "................##....................###..........#",
+    "................#......................###.........#",
+    ".......................................####.....#..#",
+    "...........##..............######.......####....##.#",
+    "........##.###...........##########......###....##.#",
+    "........###.###.........##############...###.....#.#",
+    "........####.##........#################.###.......#",
+    "........#####.##.......#####################.......#",
+    ".......##########.....#####################........#",
+    "......###########.....####################.........#",
+    "......############...####################........#.#",
+    ".....##..#########..#####################.........##",
+    ".....##..################################..........#",
+    "....#####################################..........#",
+    "....######################################.........#",
+    "....#####################################.#.......##",
+    ".....###################################.####......#",
+    "......#################################.#######....#",
+    "..........#############################.########...#",
+    "...........############################.########...#",
+    "............################...#########...######..#",
+    ".............#############.......#########...#####.#",
+    "..............##########..........##########...###.#",
+    "................#######..............#######..####.#",
+    "#...............######.#...............####...####.#",
+    "#...............#####.###...............###....##..#",
+    "#..............#####.####...............###........#",
+    "#..............####...####.............###.........#",
+    "#..#..........####.....###...........#####......#..#",
+    "##...........#####....####..........#####.........##",
+    "##...###...######....#####..........####....###...##",
+    "##.###....######....#####............##.......###.##",
+    "#.###.....#####......###.......................###.#",
+    "####....#..###..................................####",
+    "######..................#..#..................######",
+    "###.####.........#...##......##...#.........####.###",
+    "##.....##....#........##....##........#....##.....##",
+    "#.#......#......###....##..##....###......#......#.#",
+    "##.##.............###..######..###.............##.##",
+    "##...##.....###.....###.####.###.....###.....##..###",
+    "## ##..##.....#####..##########..#####.....##..## ##",
+    "   ####..###.....##################.....###..####   ",
+    "   ######...#####.....########.....#####...######   ",
+    "    ### ####.....#####........#####.....#### ###    ",
+    "        #########.....########.......#######        ",
+    "         ### #########........######### ###         ",
+    "             ##### ############## #####             ",
+    "              ###  ##############  ###              ",
+    "                    ### #### ###                    ",
+    "                         ##                         "
+  ] };
+FILETCAT.name = "고양이 필레 커튼"; FILETCAT.iw = 367; FILETCAT.ih = 617; FILETCAT.vb = "14 14 340 445";
+FILETCAT.photo = "images/ref/catfiletcurtain.webp"; FILETCAT.photoCap = "같은 고양이 칸을 3×3(9칸)으로 늘리고 아래에 레이스 단을 단 커튼이에요.";
+// 방안뜨기 도안 모음. FT는 지금 보여 주는 도안이에요(filetUse로 바꿔요)
+const FILETS = { filetcat: FILETCAT, filetwalk: FILETWALK };
+let FT = FILETCAT;
+const filetUse = pid => (FT = FILETS[pid] || FILETCAT);
+// k단(1부터)이 도안의 몇째 줄인지: 아래에서 뜨면 맨 아래 줄이 1단, 위에서 뜨면(topDown) 맨 위 줄이 1단
+const filetGi = k => FT.topDown ? k - 1 : FT.rows - k;
+// k단에 실제로 있는 칸 수 (물결 끝처럼 칸이 없는 곳은 빼요)
+const filetCells = k => { const g = FT.grid[filetGi(k)]; return g ? g.replace(/ /g, "").length : FT.cols; };
 // v: 보기, scale: 확대 배율(두 손가락으로 조절), flip: 뒤집어 뜨는(짝수) 단은 도안도 좌우로 뒤집어 보기
 // flip: "even" 짝수 단이 뒤집은 면 / "odd" 홀수 단이 뒤집은 면 (1단을 반대쪽에서 시작한 경우) / "off" 반전 안 함
 // 카운터마다 따로 기억해요(s.flip). 카운터에 아직 없으면 마지막으로 고른 값을 써요
@@ -265,11 +350,11 @@ const filetUI = { v: "dot", scale: 1, flip: filetFlipDefault() };
 const FLIP_NEXT = { even: "odd", odd: "off", off: "even" }, FLIP_LABEL = { even: "좌우 반전: 짝수 단", odd: "좌우 반전: 홀수 단", off: "좌우 반전: 끔" };
 // k단이 편물 뒷면(뒤집어 뜨는 면)인지. 반전을 끄면 짝수 단을 뒷면으로 봐요
 const filetBack = k => filetUI.flip === "odd" ? k % 2 === 1 : k % 2 === 0;
-const filetMirror = cur => filetUI.flip !== "off" && cur >= 0 && cur < FILETCAT.rows && filetBack(cur + 1);
-const FILET_NAME = { "#": "채움", ".": "빈칸", v: "레이스", "=": "넓은 빈칸" }, FILET_MARK = { "#": "■", ".": "□", v: "V", "=": "═" };
+const filetMirror = cur => filetUI.flip !== "off" && cur >= 0 && cur < FT.rows && filetBack(cur + 1);
+const FILET_NAME = { "#": "채움", ".": "빈칸", v: "레이스", "=": "넓은 빈칸", " ": "뜨지 않음" }, FILET_MARK = { "#": "■", ".": "□", v: "V", "=": "═", " ": "–" };
 // k단(1부터, 아래에서)의 칸을 뜨는 순서대로 묶어요. 레이스·넓은 빈 칸은 2칸이 한 묶음이에요.
 function filetUnits(k) {
-  const s = FILETCAT.grid[FILETCAT.rows - k], u = [];
+  const s = FT.grid[filetGi(k)], u = [];
   for (let c = 0; c < s.length; c++) { const ch = s[c]; if (ch === "v" || ch === "=") { u.push(ch); c++; } else u.push(ch); }
   return filetBack(k) ? u : u.reverse();   // 앞면 단은 도안을 오른쪽부터, 뒷면 단은 도안을 왼쪽부터 읽어요
 }
@@ -282,61 +367,65 @@ function filetRowParts(k) {
 function filetRowText(k) {
   const { runs } = filetRowParts(k), out = runs.map(([m, n]) => `${FILET_MARK[m]}${n}`);
   const dir = !filetBack(k) ? "← 오른쪽부터" : filetUI.flip !== "off" ? "← 오른쪽부터 (뒤집은 면 · 도안도 뒤집어 보여요)" : "왼쪽부터 →";
-  return `${dir}  ${out.join(" · ")}`;
+  return `${dir}  ${out.join(" · ")}${runs.some(r => r[0] === " ") ? "  (– 칸은 뜨지 않아요. 끝은 빼뜨기로 건너가거나 남기고, 가운데가 끊기면 실을 끊고 다음 조각에 새로 걸어요)" : ""}`;
 }
 function filetDotSVG(cur) {
-  const F = FILETCAT, cs = 10, L = 22, T = 4, Rm = 30, W = L + F.cols * cs + Rm, H = T + F.rows * cs + 6;
+  const F = FT, cs = 10, L = 22, T = 4, Rm = 30, W = L + F.cols * cs + Rm, H = T + F.rows * cs + 6;
   const mir = filetMirror(cur);
   let s = `<g${mir ? ` transform="translate(${2 * L + F.cols * cs} 0) scale(-1 1)"` : ""}><rect x="${L}" y="${T}" width="${F.cols * cs}" height="${F.rows * cs}" fill="#fff"/>`;
   F.grid.forEach((row, r) => {
     const y = T + r * cs;
     for (let c = 0; c < row.length; c++) {
       const ch = row[c], x = L + c * cs;
-      if (ch === "#") s += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="#3A3346"/>`;
+      if (ch === " ") s += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="#E6E1EA"/>`;
+      else if (ch === "#") s += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="#3A3346"/>`;
       else if (ch === "v") { s += `<path d="M${x + 1} ${y + 1.5}L${x + cs} ${y + cs - 1.5}L${x + 2 * cs - 1} ${y + 1.5}" fill="none" stroke="#C0563B" stroke-width="1.4"/>`; c++; }
       else if (ch === "=") { s += `<rect x="${x + .6}" y="${y + .6}" width="${2 * cs - 1.2}" height="${cs - 1.2}" fill="#EFE7D6"/><path d="M${x + 3} ${y + cs / 2}H${x + 2 * cs - 3}" stroke="#8C7A5B" stroke-width="1"/>`; c++; }
     }
   });
   for (let c = 0; c <= F.cols; c++) s += `<path d="M${L + c * cs} ${T}V${T + F.rows * cs}" stroke="#000" stroke-opacity="${c % 5 ? .14 : .4}" stroke-width="${c % 5 ? .5 : .9}"/>`;
   for (let r = 0; r <= F.rows; r++) s += `<path d="M${L} ${T + r * cs}H${L + F.cols * cs}" stroke="#000" stroke-opacity="${(F.rows - r) % 5 ? .14 : .4}" stroke-width="${(F.rows - r) % 5 ? .5 : .9}"/>`;
-  const yTop = k => T + (F.rows - k) * cs;   // k단 칸의 위쪽 선
+  const yTop = k => T + (F.topDown ? k - 1 : F.rows - k) * cs;   // k단 칸의 위쪽 선
   if (cur >= 0) {
-    if (cur > 0) s += `<rect x="${L}" y="${yTop(cur)}" width="${F.cols * cs}" height="${cur * cs}" fill="#2FA36E" fill-opacity=".3"/>`;
+    if (cur > 0) s += `<rect x="${L}" y="${F.topDown ? T : yTop(cur)}" width="${F.cols * cs}" height="${cur * cs}" fill="#2FA36E" fill-opacity=".3"/>`;
     if (cur < F.rows) {
-      s += `<rect x="${L}" y="${T}" width="${F.cols * cs}" height="${yTop(cur + 1) - T}" fill="#fff" fill-opacity=".55"/>`;
+      s += F.topDown ? `<rect x="${L}" y="${yTop(cur + 1) + cs}" width="${F.cols * cs}" height="${(F.rows - cur - 1) * cs}" fill="#fff" fill-opacity=".55"/>`
+        : `<rect x="${L}" y="${T}" width="${F.cols * cs}" height="${yTop(cur + 1) - T}" fill="#fff" fill-opacity=".55"/>`;
       s += `<rect class="filet-band" x="${L - 2}" y="${yTop(cur + 1) - 1}" width="${F.cols * cs + 4}" height="${cs + 2}" fill="#B9A0FF" fill-opacity=".3" stroke="#7B5CE0" stroke-width="2"/>`;
     }
   }
   s += `</g>`;
   if (cur >= 0 && cur < F.rows) s += `<text x="${L + F.cols * cs + 4}" y="${yTop(cur + 1) + cs - 1.5}" font-size="9" font-weight="700" fill="#7B5CE0">${!filetBack(cur + 1) || mir ? "◀" : "▶"}${cur + 1}</text>`;
   for (let k = 1; k <= F.rows; k++) if (k === 1 || k % 5 === 0) s += `<text x="${L - 3}" y="${yTop(k) + cs - 2}" font-size="7.5" text-anchor="end" fill="${cur >= 0 && k <= cur ? "#1F8A5A" : "#6F6A7E"}">${k}</text>`;
-  return `<svg class="filet-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="고양이 필레 커튼 방안 도안 ${F.cols}칸 × ${F.rows}단">${s}</svg>`;
+  return `<svg class="filet-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${F.name} 방안 도안 ${F.cols}칸 × ${F.rows}단">${s}</svg>`;
 }
 function filetImgSVG(cur) {
-  const F = FILETCAT, ph = (F.y1 - F.y0) / F.rows, yOf = k => F.y1 - k * ph;
+  const F = FT, ph = (F.y1 - F.y0) / F.rows, yOf = k => F.topDown ? F.y0 + (k - 1) * ph : F.y1 - k * ph;   // k단의 위쪽 선
   let ov = "";
   if (cur >= 0) {
-    if (cur > 0) ov += `<rect x="${F.x0}" y="${yOf(cur)}" width="${F.x1 - F.x0}" height="${cur * ph}" fill="#2FA36E" fill-opacity=".28"/>`;
+    if (cur > 0) ov += `<rect x="${F.x0}" y="${F.topDown ? F.y0 : yOf(cur)}" width="${F.x1 - F.x0}" height="${cur * ph}" fill="#2FA36E" fill-opacity=".28"/>`;
     if (cur < F.rows) {
-      ov += `<rect x="${F.x0}" y="${F.y0}" width="${F.x1 - F.x0}" height="${yOf(cur + 1) - F.y0}" fill="#17141F" fill-opacity=".4"/>`;
+      ov += F.topDown ? `<rect x="${F.x0}" y="${yOf(cur + 2)}" width="${F.x1 - F.x0}" height="${F.y1 - yOf(cur + 2)}" fill="#17141F" fill-opacity=".4"/>`
+        : `<rect x="${F.x0}" y="${F.y0}" width="${F.x1 - F.x0}" height="${yOf(cur + 1) - F.y0}" fill="#17141F" fill-opacity=".4"/>`;
       ov += `<rect class="filet-band" x="${F.x0 - 2}" y="${yOf(cur + 1)}" width="${F.x1 - F.x0 + 4}" height="${ph}" fill="#B9A0FF" fill-opacity=".35" stroke="#7B5CE0" stroke-width="1.2"/>`;
     }
   }
   let num = "";
-  for (let k = 5; k <= F.rows; k += 5) num += `<text x="${F.x0 - 3}" y="${yOf(k) + ph * .8}" font-size="5.5" text-anchor="end" fill="#6F6A7E">${k}</text>`;
+  for (let k = 5; k <= F.rows; k += 5) num += `<text x="${F.x0 - 3}" y="${yOf(k) + ph * .8}" font-size="${F.numFs || 5.5}" text-anchor="end" fill="#6F6A7E">${k}</text>`;
   const mir = filetMirror(cur);
-  return `<svg class="filet-svg" viewBox="14 14 340 445" role="img" aria-label="고양이 필레 커튼 원본 모눈 도안${mir ? " (좌우로 뒤집어 보기)" : ""}"><g${mir ? ` transform="translate(${F.x0 + F.x1} 0) scale(-1 1)"` : ""}><image href="${F.src}" x="0" y="0" width="367" height="617"/>${ov}</g>${num}</svg>`;
+  return `<svg class="filet-svg" viewBox="${F.vb}" role="img" aria-label="${F.name} 원본 모눈 도안${mir ? " (좌우로 뒤집어 보기)" : ""}"><g${mir ? ` transform="translate(${F.x0 + F.x1} 0) scale(-1 1)"` : ""}><image href="${F.src}" x="0" y="0" width="${F.iw}" height="${F.ih}"/>${ov}</g>${num}</svg>`;
 }
 function filetChartHTML(hiRow, opt = {}) {
-  const F = FILETCAT, cur = hiRow >= 0 ? Math.min(hiRow, F.rows) : -1, photo = filetUI.v === "photo", dot = !photo && filetUI.v !== "img";
-  const tools = `<div class="filet-tools">${opt.noSeg ? "" : `<div class="seg" role="group" aria-label="도안 보기"><button type="button" data-filet-v="dot" aria-pressed="${dot}">방안 도안</button><button type="button" data-filet-v="img" aria-pressed="${!dot && !photo}">원본 이미지</button><button type="button" data-filet-v="photo" aria-pressed="${photo}">완성 사진</button></div>`}
+  const F = FT, cur = hiRow >= 0 ? Math.min(hiRow, F.rows) : -1, photo = F.photo && filetUI.v === "photo", dot = !photo && filetUI.v !== "img";
+  const tools = `<div class="filet-tools">${opt.noSeg ? "" : `<div class="seg" role="group" aria-label="도안 보기"><button type="button" data-filet-v="dot" aria-pressed="${dot}">방안 도안</button><button type="button" data-filet-v="img" aria-pressed="${!dot && !photo}">원본 이미지</button>${F.photo ? `<button type="button" data-filet-v="photo" aria-pressed="${photo}">완성 사진</button>` : ""}</div>`}
     <button type="button" class="ghost-btn" data-filet-z aria-pressed="${filetUI.scale > 1.05}">${filetUI.scale > 1.05 ? "− 화면에 맞추기" : "＋ 크게 보기"}</button>
     ${cur >= 0 ? `<button type="button" class="ghost-btn" data-filet-flip aria-pressed="${filetUI.flip !== "off"}" title="누를 때마다 짝수 단 → 홀수 단 → 끔">${FLIP_LABEL[filetUI.flip]}</button>` : ""}</div>`;
   const now = !opt.noNow && cur >= 0 && cur < F.rows ? `<div class="filet-now fr-now">${filetRowBody(cur + 1)}</div>` : "";
-  const legend = dot ? `<p class="cc-cap">■ 채운 칸 · □ 빈 칸 · <b style="color:#C0563B">V</b> 레이스(2칸) · ═ 넓은 빈 칸(2칸). 맨 아래 줄이 1단이고, 홀수 단은 오른쪽부터 읽어요.</p>` : `<p class="cc-cap">받은 원본 모눈 도안이에요. 맨 아래 줄이 1단이에요.</p>`;
+  const first = F.topDown ? "맨 위 줄이 1단이에요(위에서 아래로 떠요)" : "맨 아래 줄이 1단", hasV = F.grid.some(r => /[v=]/.test(r)), hasN = F.grid.some(r => r.includes(" "));
+  const legend = dot ? `<p class="cc-cap">■ 채운 칸 · □ 빈 칸${hasV ? ` · <b style="color:#C0563B">V</b> 레이스(2칸) · ═ 넓은 빈 칸(2칸)` : ""}${hasN ? " · 회색은 뜨지 않는 칸" : ""}. ${first}${F.topDown ? ". 홀수 단은 오른쪽부터 읽어요." : "이고, 홀수 단은 오른쪽부터 읽어요."}</p>` : `<p class="cc-cap">받은 원본 모눈 도안이에요. ${first}${F.topDown ? "." : "이에요."}</p>`;
   const cap = cur < 0 ? "" : cur >= F.rows ? `<p class="cc-cap">모든 단을 다 떴어요!</p>` : `<p class="cc-cap">초록 = 다 뜬 단 · 보라 띠 = 지금 단 · 흐림 = 아직이에요.</p>`;
   if (photo) return `<div class="cchart filet">${tools.replace(/<button type="button" class="ghost-btn" data-filet-z[^]*?<\/button>/, "")}${now}
-    ${photoFigure("images/ref/catfiletcurtain.webp", "고양이 필레 커튼", "같은 고양이 칸을 3×3(9칸)으로 늘리고 아래에 레이스 단을 단 커튼이에요.")}</div>`;
+    ${photoFigure(F.photo, F.name, F.photoCap)}</div>`;
   return `<div class="cchart filet">${tools}${now}<div class="cchart-card filet-scroll" data-filet-scroll style="--fz:${filetUI.scale}">${dot ? filetDotSVG(cur) : filetImgSVG(cur)}</div>${filetMirror(cur) ? `<p class="cc-cap flip-note">↔ ${cur + 1}단은 편물을 뒤집어 뜨는 단이라, 내 쪽에서 보이는 대로 도안을 좌우로 뒤집어 보여 줘요.</p>` : ""}${cap}${legend}</div>`;
 }
 document.addEventListener("click", e => {
@@ -347,14 +436,14 @@ document.addEventListener("click", e => {
   else {
     filetUI.flip = FLIP_NEXT[filetUI.flip]; try { localStorage.setItem("siltare-filet-flip", filetUI.flip); } catch (err) {}
     const cs = state.tab === "counter" && state.sessions.find(x => x.id === state.sess);
-    if (cs && cs.pid === "filetcat") { cs.flip = filetUI.flip; save(); }   /* 이 카운터(도안)에 기억 */
+    if (cs && FILETS[cs.pid]) { cs.flip = filetUI.flip; save(); }   /* 이 카운터(도안)에 기억 */
     toast(filetUI.flip === "off" ? "좌우 반전을 껐어요" : `${filetUI.flip === "even" ? "짝수" : "홀수"} 단을 좌우로 뒤집어 보여 줘요`); }
   const y = scroller().scrollTop, inSheet = !$("sheet-pat").hidden, panel = inSheet && $("sheet-pat").querySelector(".sheet-panel"), py = panel ? panel.scrollTop : 0;
   if (inSheet) { renderDetail(); panel.scrollTop = py; } else { renderCounter(); scroller().scrollTop = y; }
   requestAnimationFrame(() => { const box = document.querySelector(".cchart.filet"); if (box) box.scrollIntoView({ block: "nearest" }); });
 });
 function crochetChartHTML(pid, cols, hiRow = -1) {
-  if (pid === "filetcat") return filetChartHTML(hiRow);
+  if (FILETS[pid]) { filetUse(pid); return filetChartHTML(hiRow); }
   if (pid === "butterfly") return bflyChartHTML(hiRow);
   const hexes = chartHexes(cols);
   if (["flower", "amigu", "granny"].includes(pid)) {
@@ -399,11 +488,11 @@ function crochetChartHTML(pid, cols, hiRow = -1) {
 // 한 단을 '몇 단 · 방향 · 칸 묶음'으로 (지금 단 상자와 단별 읽기에서 같이 써요)
 function filetRowBody(k) {
   const { dir, runs } = filetRowParts(k);
-  return `<span class="fr-k">${k}단</span><span class="fr-dir">${dir}</span><span class="fr-runs">${runs.map(([m, n]) => `<span class="fr-run m${m === "#" ? "f" : m === "." ? "e" : m === "v" ? "v" : "w"}"><i>${FILET_MARK[m]}</i>${n}</span>`).join("")}</span>`;
+  return `<span class="fr-k">${k}단</span><span class="fr-dir">${dir}</span><span class="fr-runs">${runs.map(([m, n]) => `<span class="fr-run m${m === "#" ? "f" : m === "." ? "e" : m === "v" ? "v" : m === " " ? "n" : "w"}"><i>${FILET_MARK[m]}</i>${n}</span>`).join("")}</span>`;
 }
 // 단별 읽기: 다 뜬 단은 접고, 지금 단과 다음 3단을 칸 순서로 보여 줘요
 function filetRowsHTML(cur) {
-  const F = FILETCAT, row = filetRowBody;
+  const F = FT, row = filetRowBody;
   if (cur >= F.rows) return `<div class="frows"><p class="fr-all">✓ ${F.rows}단을 모두 떴어요!</p></div>`;
   const now = cur + 1, next = [now + 1, now + 2, now + 3].filter(k => k <= F.rows), restFrom = now + 4;
   let h = `<div class="frows">`;
@@ -411,7 +500,7 @@ function filetRowsHTML(cur) {
   h += `<div class="fr-now"><span class="label">지금 뜰 단</span>${row(now)}</div>`;
   if (next.length) h += `<ol class="fr-list">${next.map(k => `<li>${row(k)}</li>`).join("")}</ol>`;
   if (restFrom <= F.rows) h += `<details class="fr-fold"><summary>나머지 ${restFrom}~${F.rows}단 보기</summary><ol class="fr-list">${Array.from({ length: F.rows - restFrom + 1 }, (_, i) => `<li>${row(restFrom + i)}</li>`).join("")}</ol></details>`;
-  return h + `<p class="cc-cap">■ 채움 · □ 빈칸 · ═ 넓은 빈칸 · V 레이스 (2칸짜리는 1묶음으로 셈). 숫자는 이어지는 묶음 수예요.</p></div>`;
+  return h + `<p class="cc-cap">■ 채움 · □ 빈칸${F.grid.some(r => /[v=]/.test(r)) ? " · ═ 넓은 빈칸 · V 레이스 (2칸짜리는 1묶음으로 셈)" : ""}${F.grid.some(r => r.includes(" ")) ? " · – 뜨지 않는 칸(끝은 빼뜨기로 건너가거나 남기고, 가운데가 끊기면 실을 끊고 다음 조각에 새로 걸어요)" : ""}. 숫자는 이어지는 묶음 수예요.</p></div>`;
 }
 
 // ---------- 나비 레이스 귀마개 머리띠 ----------

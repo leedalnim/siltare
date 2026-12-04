@@ -171,7 +171,10 @@ function recipe(craft, pid, cols, mode) {
         tip: "색을 바꿀 땐 바꾸기 전 코의 마지막 빼기에서 새 색으로 빼요. 안 쓰는 실은 코 안에 감싸 넣으며 떠요(테피스트리 뜨기). 도안이 좌우 대칭이라 왕복으로 떠도 읽는 방향이 같아요. 네모 가방은 이 판을 2장 떠서 둘레를 짧은뜨기로 잇고 끈을 달아요. 원형 가방과 코스터는 같은 그림을 원 안에 넣어 떠요.",
         chart: { rows: up.map(r => " ".repeat(r.length)), cols: up } };
     },
-    filetcat: () => ({ cast: "기초 사슬 221코 + 기둥코 3코 (55칸 × 4코 + 마지막 1코). 가는 실 · 3mm 코바늘이면 폭 약 92cm예요.", once: true,
+    filetwalk: () => { filetUse("filetwalk"); return { cast: "사슬 159코로 시작해요. 1단은 바늘에서 4번째 사슬부터 한길긴뜨기 157코(기둥 사슬 3을 1코로 셈) = 52칸 × 3코 + 마지막 1코예요. 맨 위(봉 끼우는 단)부터 아래로 떠요. 가는 실 · 3mm 코바늘이면 폭 약 65cm, 길이 약 58cm예요.", once: true,
+      rows: Array.from({ length: FT.rows }, (_, i) => R(`${i + 1}단`, filetRowText(i + 1))),
+      tip: "한 칸 = 3코예요. 칸마다 한길긴 1로 시작해서 ■ 채운 칸은 한길긴 2 더(앞단 빈 칸 위면 사슬 구멍에 2), □ 빈 칸은 사슬 2를 떠요. 단 끝에 한길긴 1을 더 떠서 52칸이면 157코가 돼요. 2단과 7단은 모두 빈 칸이라 봉이나 끈을 꿸 수 있어요. 아래 물결(63단부터)은 – 칸을 뜨지 않아서 뾰족한 조각들이 생겨요. 단 시작 쪽 – 칸은 빼뜨기로 칸마다 3번씩 건너가고, 끝 쪽 – 칸은 남겨요. 가운데가 끊긴 단은 한 조각을 끝까지 뜬 뒤 실을 끊고 다음 조각에 새로 걸어 떠요." }; },
+    filetcat: () => (filetUse("filetcat"), { cast: "기초 사슬 221코 + 기둥코 3코 (55칸 × 4코 + 마지막 1코). 가는 실 · 3mm 코바늘이면 폭 약 92cm예요.", once: true,
       rows: Array.from({ length: FILETCAT.rows }, (_, i) => R(`${i + 1}단`, filetRowText(i + 1))),
       tip: "한 칸 = 4코예요. 칸마다 한길긴 1로 시작해서 ■ 채운 칸은 한길긴 3 더, □ 빈 칸은 사슬 3, ═ 넓은 빈 칸(2칸)은 한길긴 1 + 사슬 7, V 레이스(2칸)는 한길긴 1 · 사슬 3 · 짧은 1 · 사슬 3이에요(원본 3코 기준. 4코로 넓혔으면 사슬을 4로 늘려 편물을 보며 맞춰요). 단 끝에 한길긴 1을 더 떠요. 단마다 안내는 왼쪽 오른쪽 끝의 빈 칸까지 모두 센 숫자예요. 단수 세기의 '기호 도안'에서 방안 도안과 원본 이미지를 바꿔 볼 수 있어요." }),
     butterfly: () => ({ cast: "사슬 6코로 뾰족한 한쪽 끝부터 시작해요. 보통 굵기 실 · 4mm 코바늘이면 폭 약 13cm(가는 실이면 약 9cm), 길이 약 60cm예요.", once: true,
@@ -237,7 +240,7 @@ function chartHTML(ch, hexes, hi, cn) {
 function chartHexes(cols) { const h = cols.map(c => c.hex); while (h.length < 4) h.push(FALLBACK[h.length % 4]); return h; }
 // 무늬마다 도안 이름: 방안뜨기는 방안 도안, 칸에 색으로 그린 배색은 배색 도안, 나머지는 기호 도안
 function chartLabel(craft, pid) {
-  if (pid === "filetcat") return "방안 도안";
+  if (typeof FILETS !== "undefined" && FILETS[pid]) return "방안 도안";
   const rx = recipe(craft, pid, [], "flat");
   return rx.chart && rx.chart.cols ? "배색 도안" : "기호 도안";
 }

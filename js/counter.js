@@ -40,7 +40,7 @@ function barDetail() {
 // 코 세기: 이 단에서 세야 할 코 수 (삼각형은 단이 끝났을 때 콧수, 필레는 칸 수, 나머지는 코 잡은 수)
 function stTarget(s) {
   if (triOk(s.tri) && s.n) return triRow(s.tri, s.n, s.row).to;
-  if (s.pid === "filetcat" && typeof FILETCAT !== "undefined") return FILETCAT.cols;
+  if (typeof FILETS !== "undefined" && FILETS[s.pid]) { filetUse(s.pid); return filetCells(s.row + 1); }
   return +s.n > 0 ? +s.n : 0;
 }
 // 고정 막대에 코 세기 줄을 둘지: 직접 고른 값, 없으면 코 수가 단마다 바뀌는 삼각형만 켜요
@@ -52,15 +52,16 @@ function dockStHTML(s) {
 }
 // 지금 단 설명: 필레는 칸 묶음으로, 나머지는 글로 쓰되 길면 세 줄까지만 보이고 눌러서 펼쳐요
 function instHTML(s, info) {
-  if (s.pid === "filetcat" && typeof filetRowParts === "function") {
+  if (typeof FILETS !== "undefined" && FILETS[s.pid]) {
+    filetUse(s.pid);
     const k = s.row + 1, { dir, runs } = filetRowParts(k);
-    return `<div class="inst fr-inst"><span class="fr-dir">${dir}</span><span class="fr-runs">${runs.map(([m, n]) => `<span class="fr-run m${m === "#" ? "f" : m === "." ? "e" : m === "v" ? "v" : "w"}"><i>${FILET_MARK[m]}</i>${n}</span>`).join("")}</span></div>`;
+    return `<div class="inst fr-inst"><span class="fr-dir">${dir}</span><span class="fr-runs">${runs.map(([m, n]) => `<span class="fr-run m${m === "#" ? "f" : m === "." ? "e" : m === "v" ? "v" : m === " " ? "n" : "w"}"><i>${FILET_MARK[m]}</i>${n}</span>`).join("")}</span></div>`;
   }
   return `<p class="inst clamp" data-clamp><b>${esc(info.row.t)}</b>${esc(info.row.d)}</p>`;
 }
 // 다음 단: 한 줄만. 필레는 방향만 보여 줘요(칸 묶음은 '단별 읽기'에)
 function nextHTML(s, next) {
-  if (s.pid === "filetcat" && typeof filetRowParts === "function") return `<p class="next">다음 단: ${s.row + 2}단 · ${filetRowParts(s.row + 2).dir}</p>`;
+  if (typeof FILETS !== "undefined" && FILETS[s.pid]) return filetUse(s.pid) && `<p class="next">다음 단: ${s.row + 2}단 · ${filetRowParts(s.row + 2).dir}</p>`;
   return `<p class="next one" data-clamp>다음 단: ${esc(next.row.t)} · ${esc(next.row.d)}</p>`;
 }
 document.addEventListener("click", e => { const c = e.target.closest && e.target.closest("[data-clamp].more"); if (c) c.classList.toggle("open"); });

@@ -183,6 +183,16 @@ const DRAW = {
         for (const o of [-2.4, 2.4]) { ctx.beginPath(); ctx.moveTo(cx + o * 0.5, cy - 7); ctx.quadraticCurveTo(cx + o * 1.6, cy, cx + o * 0.5, cy + 7); ctx.stroke(); }
       }
     },
+    filetwalk: (ctx, W, H, C) => {   // 걷는 고양이 필레 커튼: 고양이 몸통 쪽을 그물 칸으로
+      const F = typeof FILETS !== "undefined" ? FILETS.filetwalk : null; if (!F) return;
+      const s = Math.max(4, Math.min(W / 28, H / 22)), cols = Math.ceil(W / s), rows = Math.ceil(H / s), c0 = Math.max(0, Math.round((F.cols - cols) / 2)), r0 = 24;
+      ctx.fillStyle = css(C[0], -0.6); ctx.fillRect(0, 0, W, H);
+      for (let r = 0; r < rows; r++) { const line = F.grid[r0 + r] || ""; for (let c = 0; c < cols; c++) {
+        const ch = line[c0 + c] || ".", x = c * s, y = r * s;
+        if (ch === "#") { ctx.fillStyle = css(C[0], 0.06); ctx.fillRect(x + .3, y + .3, s - .6, s - .6); }
+        else if (ch !== " ") { ctx.strokeStyle = css(C[0], -0.05); ctx.lineWidth = Math.max(1, s * 0.18); ctx.strokeRect(x + s * .12, y + s * .12, s * .76, s * .76); }
+      } }
+    },
     filetcat: (ctx, W, H, C) => {   // 필레 커튼: 실제 도트 도안(고양이 칸)을 그물 칸으로. 아래 고양이 칸이 보이게 잘라요
       const F = typeof FILETCAT !== "undefined" ? FILETCAT : null; if (!F) return;
       const s = Math.max(4, Math.min(W / 28, H / 22)), cols = Math.ceil(W / s), rows = Math.ceil(H / s);

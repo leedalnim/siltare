@@ -6,7 +6,7 @@ function ctrViews(s, rx) {
   const kind = rx.once ? "once" : (rx.tail || !s.w) ? "tail" : "meas";
   if (s.pid === "cat") return { kind, list: [["chart", "도안"], ["rows", "단별 읽기"]] };
   // 필레 커튼: 칸 도안이 전부라 도안 보기들을 맨 위 탭으로 바로 골라요
-  if (s.pid === "filetcat") return { kind, list: [["dot", "방안 도안"], ["img", "원본"], ["photo", "완성 사진"], ["rows", "단별 읽기"]] };
+  if (FILETS[s.pid]) return { kind, list: [["dot", "방안 도안"], ["img", "원본"], ...(filetUse(s.pid).photo ? [["photo", "완성 사진"]] : []), ["rows", "단별 읽기"]] };
   if (s.pid === "butterfly") return { kind, list: [["chart", "기호 도안"], ["plan", "구성도"], ["photo", "완성 사진"], ["rows", "단별 읽기"]] };
   return { kind, list: [["pat", "무늬 확대"], ["chart", chartLabel(s.craft, s.pid)], ...(kind === "meas" ? [["all", "전체 편물"]] : []), ["rows", "단별 읽기"]] };
 }
@@ -20,7 +20,7 @@ function ctrChartBody(s, rx, info) {
 // 단별 읽기: 지금 단이 표시된 단별 설명 + 코 잡기·팁 (예전 '도안 전체 보기' 내용이 여기로 왔어요)
 function ctrRowsHTML(s, rx, info, kind) {
   const hi = info.done ? -1 : info.hi;
-  if (s.pid === "filetcat") return filetRowsHTML(Math.min(s.row, FILETCAT.rows)) + recipeHTML(rx, s.cols, { noChart: true, noRows: true });
+  if (FILETS[s.pid]) return filetRowsHTML(Math.min(s.row, filetUse(s.pid).rows)) + recipeHTML(rx, s.cols, { noChart: true, noRows: true });
   if (kind === "once") {
     const all = [...(rx.setup || []), ...rx.rows];
     return `<ol class="rowlist" aria-label="단 진행 상황">${all.map((r, i) => `<li class="${i < s.row ? "done" : i === s.row ? "now" : "todo"}"><span class="sn">${i < s.row ? "✓" : i + 1}</span><span class="st-t"><b>${esc(r.t)}</b> ${esc(r.d)}</span></li>`).join("")}</ol>` + recipeHTML(rx, s.cols, { noChart: true, noRows: true });
@@ -34,13 +34,13 @@ function progressHTML(s, rx, info) {
   const meta = `<div class="prog-meta"><span>${tri ? `${triName(s.tri)} · ${s.tri.dir === "inc" ? `${s.tri.n0}→${s.n}코` : `${s.n}→${s.tri.n0}코`}` : `${s.n ? `${s.n}코 · ` : ""}${s.mode === "round" ? "원통" : "왕복"}`} · 목표 ${s.target}단</span><button type="button" class="link" data-su-edit="${s.id}">뜨는 방법 바꾸기</button></div>`;
   const bar = `<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${s.target}" aria-valuenow="${Math.min(s.row, s.target)}" aria-label="진행률"><i style="width:${pct}%"></i></div>`;
   const { kind, list } = ctrViews(s, rx);
-  const defView = s.pid === "cat" ? "chart" : s.pid === "filetcat" ? (["dot", "img", "photo"].includes(filetUI.v) ? filetUI.v : "dot") : "pat";
+  const defView = s.pid === "cat" ? "chart" : FILETS[s.pid] ? (["dot", "img", "photo"].includes(filetUI.v) ? filetUI.v : "dot") : "pat";
   const view = list.some(v => v[0] === ctrUI.view) ? ctrUI.view : list.some(v => v[0] === defView) ? defView : list[0][0];
   const seg = `<div class="seg cv-seg" role="group" aria-label="보기 방식">${list.map(([k, n]) => `<button type="button" data-cv="${k}" aria-pressed="${view === k}">${n}</button>`).join("")}</div>`;
   const total = kind === "once" ? (rx.setup || []).length + rx.rows.length : s.target;
   let body = "", stats = `<div class="prog-stats"><b>${Math.min(s.row, total)} / ${total}단</b><span>${pct}%</span></div>`;
-  if (s.pid === "filetcat") filetUI.flip = FLIP_NEXT[s.flip] ? s.flip : filetFlipDefault();   // 이 카운터의 뒤집은 면 설정
-  if (s.pid === "filetcat" && ["dot", "img", "photo"].includes(view)) { filetUI.v = view; body = filetChartHTML(info.done ? -1 : s.row, { noSeg: true, noNow: true }); }
+  if (FILETS[s.pid]) filetUse(s.pid), filetUI.flip = FLIP_NEXT[s.flip] ? s.flip : filetFlipDefault();   // 이 카운터의 뒤집은 면 설정
+  if (FILETS[s.pid] && ["dot", "img", "photo"].includes(view)) { filetUI.v = view; body = filetChartHTML(info.done ? -1 : s.row, { noSeg: true, noNow: true }); }
   else if (s.pid === "butterfly" && ["chart", "plan", "photo"].includes(view)) { bfUI.v = view; body = bflyChartHTML(info.done ? -1 : s.row, { noSeg: true }); }
   else if (view === "rows") body = ctrRowsHTML(s, rx, info, kind);
   else if (view === "pat") body = `<canvas class="prog-cv pw" data-pw="${s.id}" style="height:280px" role="img" aria-label="무늬 확대: ${s.row}단까지 떴어요"></canvas><p class="cc-cap">초록 = 다 뜬 단, 밝은 줄 = 지금 단, 흐림 = 아직이에요. +1을 누르면 지금 단이 한 줄 올라가요.</p>`;
