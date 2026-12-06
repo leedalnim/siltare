@@ -125,9 +125,16 @@ function dotYarnPick() {
     toast(fresh.length > room ? `${room}가지만 넣었어요 (색은 12가지까지)` : `내 실 색 ${fresh.length}가지를 넣었어요`);
   });
 }
+// 작품 카드에서 시작한 도안: 그 작품의 참고 사진을 보면서 그리고 뜨기 (누르면 크게, 다시 누르면 닫혀요)
+function dotRefRow(prId) {
+  const pr = prId && Object.values(PROJECTS).flat().find(x => x.id === prId); if (!pr) return "";
+  const ph = [...(pr.photo ? [[pr.photo, pr.photoKind || "참고 사진"]] : []), ...(pr.refs || [])];
+  if (!ph.length) return "";
+  return `<div class="dot-refs"><span class="label">참고 사진 보기</span><div class="dot-refs-row">${ph.map(([src, kind]) => `<button type="button" class="dot-ref" data-photo="${src}" data-photo-name="${esc(pr.name)}" data-photo-kind="${kind}" aria-label="${kind} 크게 보기"><img src="${src}" alt="" loading="lazy"><span>${kind}</span></button>`).join("")}</div></div>`;
+}
 function dotRenderEditor() {
   const d = dotEd;
-  $("dot-body").innerHTML = `<div class="dot-ed">
+  $("dot-body").innerHTML = `<div class="dot-ed">${dotRefRow(d.fromPr)}
     <div class="field"><span class="label">기법</span><div class="seg2 dot-kind" role="group" aria-label="기법">${Object.entries(DOT_KIND).map(([k, n]) => `<button type="button" data-dot-kind="${k}" aria-pressed="${d.kind === k}">${n}</button>`).join("")}</div>
       ${d.kind === "filet" ? `<p class="my-hint">방안뜨기: 채운 칸(●)과 빈칸(바탕) 두 가지로 그려요. 레이스 단 같은 특수 칸은 아직 없어요.</p>` : ""}</div>
     <div class="field"><span class="label">이름</span><input id="dot-name" class="my-in" type="text" maxlength="40" placeholder="예: 고양이 얼굴" value="${esc(d.name)}"></div>
@@ -213,7 +220,7 @@ function dotOpenView(p) {
         ${Object.values(ymap).some(Boolean) ? `<button type="button" class="ghost-btn" data-knit-reset>원래 색으로</button>` : ""}</div>`
     : `<div class="dot-wrap view"><canvas id="dot-vcv" aria-label="${dotChartName(p.kind)} ${p.w}코 × ${p.h}단"></canvas></div>
     <div class="dot-vtools"><button type="button" data-dot-vsym aria-pressed="${dotView.sym}">기호 ${dotView.sym ? "켜짐" : "꺼짐"}</button><span class="my-hint">초록 ✓ 다 뜬 단 · 보라 테두리 지금 단 · ◀▶ 뜨는 방향(왕복 기준)</span></div>`;
-  $("mypat-body").innerHTML = `${vtabsShown}${vbody}
+  $("mypat-body").innerHTML = `${dotRefRow(p.fromPr)}${vtabsShown}${vbody}
     ${now}
     <div class="my-ctr"><span class="label">단수 세기 · ${p.w}코 × ${p.h}단</span><div class="my-ctr-row"><button type="button" data-dot-row="-1" aria-label="한 단 빼기"${row ? "" : " disabled"}>−</button>
       <output aria-live="polite"><b>${row}</b>단 <small>/ ${p.h}단</small></output><button type="button" data-dot-row="1" class="plus" aria-label="한 단 더하기"${done ? " disabled" : ""}>+1</button></div>

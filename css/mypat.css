@@ -135,3 +135,8 @@
 .dot-tb button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 .dot-tb button:disabled { opacity: .35; cursor: default; }
 .dot-tb button.warn:not(:disabled):active { color: var(--danger, #b4525d); }
+/* 작품 카드에서 시작한 도안: 참고 사진 줄 */
+.dot-refs { margin-bottom: 14px; }
+.dot-refs-row { display: flex; gap: 8px; margin-top: 6px; overflow-x: auto; }
+.dot-ref { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12px; cursor: zoom-in; }
+.dot-ref img { width: 76px; height: 76px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; }
