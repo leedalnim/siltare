@@ -606,7 +606,7 @@ function bflyChartHTML(hiRow, opt = {}) {
   const R = bflyRows(), cur = hiRow >= 0 ? Math.min(hiRow, R.length) : -1, v = bfUI.v, now = cur >= 0 && cur < R.length ? R[cur] : null;
   const seg = opt.noSeg ? "" : `<div class="seg" role="group" aria-label="도안 보기">${[["chart", "기호 도안"], ["plan", "구성도"], ["photo", "완성 사진"]].map(([k, n]) => `<button type="button" data-bf-v="${k}" aria-pressed="${v === k}">${n}</button>`).join("")}</div>`;
   const orig = `<button type="button" class="src-btn" data-photo="images/ref/butterflyband-chart.png" data-photo-name="나비 레이스" data-photo-kind="원본 도안">원본 도안 보기</button>`;
-  if (v === "photo") return `<div class="cchart">${seg}${photoFigure("images/ref/butterflyband.webp", "나비 레이스 머리띠", "같은 나비 레이스로 뜬 머리띠예요. 귀마개로 쓰려면 양 끝을 한길긴뜨기로 채워 귀를 덮어요.")}</div>`;
+  if (v === "photo") return `<div class="cchart">${seg}${photoFigure("images/ref/butterflyband.webp", "나비 레이스 머리띠", "같은 나비 레이스로 뜬 머리띠예요. 귀마개로 쓰려면 양 끝을 한길긴뜨기로 채워 귀를 덮어요.")}${photoFigure("images/ref/butterflyband-2.webp", "나비 레이스 귀마개 머리띠", "양 끝을 한길긴뜨기로 채워 귀를 덮고, 사슬 끈을 달아 묶는 귀마개 머리띠예요.")}</div>`;
   if (v === "plan") return `<div class="cchart">${seg}<div class="cchart-card scroll">${bflyPlanSVG(cur)}</div><p class="cc-cap">${now ? `지금은 ${BF_SEC[now.sec]} 부분이에요. ` : ""}뾰족한 한쪽 끝부터 반대쪽 끝까지 한 장으로 이어 떠요. 진한 부분(귀 덮개)은 한길긴뜨기로 꽉 채워 귀를 가려요. 머리 크기에 맞게 나비 수(3~5개)나 귀 덮개 단수를 바꿔도 돼요.</p></div>`;
   const hi = bflyChartRow(cur);
   const where = cur < 0 ? "" : cur >= R.length ? "모든 단을 다 떴어요! " : hi >= 0 ? `지금 단은 ${hi === 0 ? "빈 칸 줄" : `나비 ${hi}번째 줄`}이에요. 초록 ✓ = 다 뜬 줄, 보라 = 지금 줄이에요. ` : `지금은 ${BF_SEC[now.sec]} 부분이라 이 도안은 쓰지 않아요. '구성도'에서 위치를 볼 수 있어요. `;

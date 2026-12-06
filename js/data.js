@@ -144,7 +144,7 @@ const PROJECTS = {
     { id: "keyring", name: "키링 인형", g: [10, 15, 25], tags: ["toy"] },
     { id: "sleeve", name: "컵 홀더", g: [12, 18, 25], tags: ["stretch", "bag"] },
     { id: "headband", name: "헤어밴드", g: [30, 40, 60], tags: ["stretch"] },
-    { id: "butterflyband", name: "나비 레이스 귀마개 머리띠", g: [35, 60, 90], tags: ["butterflyband"], photo: "images/ref/butterflyband.webp", refs: [["images/ref/butterflyband-chart.png", "원본 도안"]],
+    { id: "butterflyband", name: "나비 레이스 귀마개 머리띠", g: [35, 60, 90], tags: ["butterflyband"], photo: "images/ref/butterflyband.webp", refs: [["images/ref/butterflyband-chart.png", "원본 도안"], ["images/ref/butterflyband-2.webp", "완성 사진 2"]],
       how: "가운데는 나비 레이스로 정수리를 지나고, 양 끝은 한길긴뜨기로 꽉 채워 귀를 덮어요. 끝은 뾰족하게 줄여 끈을 달고 턱 아래나 목 뒤에서 묶어요. 뾰족한 한쪽 끝부터 반대쪽 끝까지 한 장으로 이어 떠요. 보통 굵기 실 · 4mm 코바늘이면 폭 약 13cm, 길이 약 60cm에 끈이 양쪽으로 30cm씩이에요." },
     { id: "pouch", name: "파우치", g: [40, 55, 75], tags: ["bag"] },
     { id: "amigurumi", name: "손바닥 인형", g: [35, 60, 90], tags: ["toy"] },
