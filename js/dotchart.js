@@ -64,9 +64,10 @@ function dotDraw(cv, d, opt = {}) {
 }
 
 // ----- 그리기 -----
-function dotOpenEditor(p) {
-  dotEd.kind = p ? dotKindOf(p) : "knit";
+function dotOpenEditor(p, fromPr) {
+  dotEd.kind = p ? dotKindOf(p) : fromPr ? "filet" : "knit"; dotEd.fromPr = p ? p.fromPr || null : fromPr ? fromPr.id : null;
   if (p) Object.assign(dotEd, { id: p.id, w: p.w, h: p.h, cells: dec(p.cells), pal: p.pal.slice(), name: p.name, cur: Math.min(1, p.pal.length - 1) });
+  else if (fromPr) Object.assign(dotEd, { id: null, w: fromPr.draw.w, h: fromPr.draw.h, cells: new Array(fromPr.draw.w * fromPr.draw.h).fill(0), pal: DOT_PAL.slice(0, 2), name: fromPr.name, cur: 1 });
   else Object.assign(dotEd, { id: null, w: 20, h: 16, cells: new Array(320).fill(0), pal: DOT_PAL.slice(), name: "", cur: 1 });
   dotEd.tool = "pen"; dotEd.hist = []; dotEd.sym = true; dotEd.base = dotKey();
   let dr = null; try { dr = JSON.parse(localStorage.getItem(DOT_DRAFT) || "null"); } catch (e) {}
@@ -176,12 +177,12 @@ function dotThumb(d) {
 }
 function dotSave() {
   const d = dotEd; d.name = ($("dot-name").value || "").trim() || `이름 없는 ${dotChartName(d.kind)}`;
-  const data = { type: "dot", kind: d.kind, name: d.name, w: d.w, h: d.h, cells: enc(d.cells), pal: d.pal.slice(), thumb: dotThumb(d), target: d.h, craft: "any", pages: [] };
+  const data = { type: "dot", kind: d.kind, name: d.name, w: d.w, h: d.h, cells: enc(d.cells), pal: d.pal.slice(), thumb: dotThumb(d), target: d.h, craft: "any", pages: [], ...(d.fromPr ? { fromPr: d.fromPr } : {}) };
   const old = d.id && myPats.find(x => x.id === d.id);
   if (old) Object.assign(old, data, { row: Math.min(old.row || 0, d.h) });
   else myPats.push(Object.assign({ id: "d" + Date.now().toString(36), row: 0, created: Date.now() }, data));
   if (!mySave()) return;   // 저장 공간 부족 — 그림은 그대로 두고 알림만
-  dotDraft(false); d.base = null; closeSheets(); state.tab = "patterns"; state.mode = "mine"; saveLocal(); render(); toast(`${dotChartName(d.kind)}을 ${old ? "고쳤어요" : "저장했어요"}`);
+  dotDraft(false); d.base = null; closeSheets(); if (!d.fromPr) { state.tab = "patterns"; state.mode = "mine"; } saveLocal(); render(); toast(`${dotChartName(d.kind)}을 ${old ? "고쳤어요" : "저장했어요"}`);
 }
 
 // ----- 보면서 뜨기 -----
@@ -241,7 +242,7 @@ function dotPop(open) {
 // ----- 이벤트 -----
 document.addEventListener("click", e => {
   const t = e.target;
-  if (t.closest("[data-dot-new]")) { dotOpenEditor(); return; }
+  const dn = t.closest("[data-dot-new]"); if (dn) { const pr = dn.dataset.dotFrom && Object.values(PROJECTS).flat().find(x => x.id === dn.dataset.dotFrom); dotOpenEditor(null, pr); return; }
   if (t.closest("[data-dot-yarn]")) { dotYarnPick(); return; }
   const dk = t.closest("[data-dot-kind]"); if (dk) { dotSetKind(dk.dataset.dotKind); return; }
   if (t.closest("[data-dot-pop]")) { if (dotEd.tool === "erase" || dotEd.tool === "move") dotEd.tool = "pen"; dotPop(true); return; }

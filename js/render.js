@@ -124,7 +124,14 @@ function projectRows(g) {
 }
 // 받은 원본 이미지(도안·사진) 크게 보기 버튼
 const srcBtn = (src, name) => src ? `<button type="button" class="src-btn" data-photo="${src}" data-photo-name="${esc(name)}" data-photo-kind="원본 이미지">원본 이미지 보기</button>` : "";
-const refBtns = pr => srcBtn(pr.orig, pr.name) + (pr.refs || []).map(([src, kind]) => `<button type="button" class="src-btn" data-photo="${src}" data-photo-name="${esc(pr.name)}" data-photo-kind="${kind}">${kind} 보기</button>`).join("");
+const refBtns = pr => srcBtn(pr.orig, pr.name) + (pr.refs || []).map(([src, kind]) => `<button type="button" class="src-btn" data-photo="${src}" data-photo-name="${esc(pr.name)}" data-photo-kind="${kind}">${kind} 보기</button>`).join("") + drawBtn(pr);
+// 직접 그리는 방안 도안: 아직 없으면 '그리기', 그렸으면 '내가 그린 도안 보기' (내 도안에 저장돼요)
+function drawBtn(pr) {
+  if (!pr.draw) return "";
+  const mine = typeof myPats !== "undefined" && myPats.find(p => p.type === "dot" && p.fromPr === pr.id);
+  return mine ? `<button type="button" class="src-btn" data-my-open="${mine.id}">내가 그린 방안 도안 보기 · 단수 세기</button>`
+    : `<button type="button" class="src-btn" data-dot-new data-dot-from="${pr.id}">방안 도안 그리기</button>`;
+}
 // 실이 모자란 작품도 사진·설명·무늬까지 볼 수 있게 (단수 세기는 무늬에서 시작)
 function laterRow(row) {
   const b = row.best, pr = row.pr;
