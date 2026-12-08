@@ -2,7 +2,9 @@
 // 내 도안(myPats)에 type: "dot"으로 저장돼요. cells는 위쪽 줄부터, 칸마다 팔레트 번호 한 글자(0-9a-z).
 // 맨 아래 줄이 1단이에요.
 const DOT_PAL = ["#FFFFFF", "#1D1A24", "#E07A2F", "#9A9AA2"];
-const DOT_SYM = ["♡", "●", "@", "Σ", "▲", "★", "◆", "✕", "○", "■", "♣", "♠"];   // 색마다 붙는 기호 (출력하거나 비슷한 색일 때 구분용)
+const DOT_SYM = ["", "●", "@", "Σ", "▲", "★", "◆", "✕", "○", "■", "♣", "♠"];   // 색마다 붙는 기호 (출력하거나 비슷한 색일 때 구분용)
+// 기호: 바탕(빈 칸)은 기호 없음. 방안뜨기는 채운 칸을 ✕로 (모눈 도안처럼)
+const dotSym = (kind, i) => kind === "filet" ? (i ? "✕" : "") : DOT_SYM[i] || "";
 const dotView = { sym: true, mode: "chart", rep: [1, 1], st: "knit" };
 // 내 바구니 실 색 (떴을 때 모습에서 도안 색을 바꿔 볼 때)
 const yarnHex = y => cinfo(y.color).hex || hexFor(colorKey(y));
@@ -39,6 +41,11 @@ function dotDraw(cv, d, opt = {}) {
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `600 ${Math.round(cs * .62)}px system-ui, sans-serif`;
   for (let r = 0; r < d.h; r++) for (let c = 0; c < d.w; c++) {
     const v = d.cells[r * d.w + c], hex = d.pal[v] || "#FFFFFF", x = L + c * cs, y = T + r * cs;
+    if (d.kind === "filet") {   // 방안뜨기: 흰 모눈에 채운 칸은 ✕
+      ctx.fillStyle = d.pal[0] || "#FFFFFF"; ctx.fillRect(x, y, cs, cs);
+      if (v) { const m = cs * .2; ctx.strokeStyle = hex; ctx.lineWidth = Math.max(1.4, cs * .13); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + m, y + m); ctx.lineTo(x + cs - m, y + cs - m); ctx.moveTo(x + cs - m, y + m); ctx.lineTo(x + m, y + cs - m); ctx.stroke(); }
+      continue;
+    }
     ctx.fillStyle = hex; ctx.fillRect(x, y, cs, cs);
     if (sym) { ctx.fillStyle = inkOn(hex); ctx.globalAlpha = .55; ctx.fillText(DOT_SYM[v] || "", x + cs / 2, y + cs / 2 + 1); ctx.globalAlpha = 1; }
   }
@@ -136,10 +143,10 @@ function dotRenderEditor() {
   const d = dotEd;
   $("dot-body").innerHTML = `<div class="dot-ed">${dotRefRow(d.fromPr)}
     <div class="field"><span class="label">기법</span><div class="seg2 dot-kind" role="group" aria-label="기법">${Object.entries(DOT_KIND).map(([k, n]) => `<button type="button" data-dot-kind="${k}" aria-pressed="${d.kind === k}">${n}</button>`).join("")}</div>
-      ${d.kind === "filet" ? `<p class="my-hint">방안뜨기: 채운 칸(●)과 빈칸(바탕) 두 가지로 그려요. 레이스 단 같은 특수 칸은 아직 없어요.</p>` : ""}</div>
+      ${d.kind === "filet" ? `<p class="my-hint">방안뜨기: 채운 칸(✕)과 빈칸(바탕) 두 가지로 그려요. 레이스 단 같은 특수 칸은 아직 없어요.</p>` : ""}</div>
     <div class="field"><span class="label">이름</span><input id="dot-name" class="my-in" type="text" maxlength="40" placeholder="예: 고양이 얼굴" value="${esc(d.name)}"></div>
     <div class="dot-size"><label>가로 <input id="dot-w" class="my-in" type="number" inputmode="numeric" min="4" max="80" value="${d.w}"> 코</label><span>×</span><label>세로 <input id="dot-h" class="my-in" type="number" inputmode="numeric" min="4" max="80" value="${d.h}"> 단</label><button type="button" class="ghost-btn" data-dot-resize>적용</button></div>
-    <div class="dot-pal" role="group" aria-label="색">${d.pal.map((c, i) => `<button type="button" class="dot-sw" data-dot-c="${i}" style="background:${c}" aria-pressed="${d.cur === i && d.tool !== "erase"}" aria-label="${i === 0 ? "바탕색" : `${i + 1}번 색`}"><span style="color:${inkOn(c)}">${DOT_SYM[i]}</span>${i === 0 ? "<small>바탕</small>" : ""}</button>`).join("")}
+    <div class="dot-pal" role="group" aria-label="색">${d.pal.map((c, i) => `<button type="button" class="dot-sw" data-dot-c="${i}" style="background:${c}" aria-pressed="${d.cur === i && d.tool !== "erase"}" aria-label="${i === 0 ? "바탕색" : `${i + 1}번 색`}"><span style="color:${inkOn(c)}">${dotSym(d.kind, i)}</span>${i === 0 ? "<small>바탕</small>" : ""}</button>`).join("")}
       ${d.pal.length < 12 && d.kind !== "filet" ? `<label class="dot-sw dot-add" aria-label="색 추가">＋<input type="color" id="dot-addc" value="#7DA9D8"></label>` : ""}
 </div>
     <div class="dot-pacts">${d.kind === "filet" ? "" : `<button type="button" class="dot-chip" data-dot-yarn aria-haspopup="dialog">${DICON.yarn}내 실 불러오기</button>`}<button type="button" class="dot-chip" data-dot-pop aria-haspopup="dialog">${DICON.palette}색 편집</button></div>
@@ -197,7 +204,7 @@ function dotRuns(p, row) {
   const cells = dec(p.cells), r = p.h - 1 - row, line = cells.slice(r * p.w, r * p.w + p.w), rtl = (row + 1) % 2 === 1;
   const seq = rtl ? line.slice().reverse() : line, out = [];
   let i = 0; while (i < seq.length) { let j = i; while (seq[j] === seq[i]) j++; out.push([seq[i], j - i]); i = j; }
-  return { rtl, html: out.map(([c, n]) => `<span class="run"><i style="background:${p.pal[c]};color:${inkOn(p.pal[c])}">${DOT_SYM[c] || ""}</i>${n}</span>`).join("") };
+  return { rtl, html: out.map(([c, n]) => (dotKindOf(p) === "filet" ? `<span class="run"><i style="background:${p.pal[0]};color:${p.pal[1] || "#1D1A24"}">${dotSym("filet", c)}</i>${n}</span>` : `<span class="run"><i style="background:${p.pal[c]};color:${inkOn(p.pal[c])}">${dotSym(p.kind, c)}</i>${n}</span>`)).join("") };
 }
 function dotOpenView(p) {
   myView.id = p.id; $("mypat-h").textContent = p.name;
@@ -227,7 +234,7 @@ function dotOpenView(p) {
       <div class="pbar"><i style="width:${pct}%"></i></div></div>
     <div class="my-acts"><button type="button" class="ghost-btn" data-dot-edit="${p.id}">그림 고치기</button><button type="button" class="ghost-btn danger" data-my-del="${p.id}">삭제</button></div>`;
   if ($("sheet-mypat").hidden) openSheet("sheet-mypat");
-  const dd = { w: p.w, h: p.h, cells: dec(p.cells), pal: p.pal };
+  const dd = { kind: dotKindOf(p), w: p.w, h: p.h, cells: dec(p.cells), pal: p.pal };
   requestAnimationFrame(() => knit ? knitDraw($("dot-kcv"), { ...dd, pal: vpal }, { rx, ry, row: rx === 1 && ry === 1 ? row : null, maxH: 420, stitch: dotView.st }) : dotDraw($("dot-vcv"), dd, { row, sym: dotView.sym }));
 }
 
@@ -240,8 +247,8 @@ function dotPop(open) {
   el.innerHTML = `<div class="dot-pop" role="dialog" aria-modal="true" aria-labelledby="dot-pop-h">
     <div class="dot-pop-hd"><h4 id="dot-pop-h">색 편집</h4><button type="button" class="dot-pop-x" data-dot-popx aria-label="닫기">✕</button></div>
     <p class="dot-pop-sub">바꿀 색을 고르세요</p>
-    <div class="dot-pal">${d.pal.map((x, i) => `<button type="button" class="dot-sw" data-dot-pc="${i}" style="background:${x}" aria-pressed="${d.cur === i}" aria-label="${i === 0 ? "바탕색" : `${i + 1}번 색`}"><span style="color:${inkOn(x)}">${DOT_SYM[i]}</span>${i === 0 ? "<small>바탕</small>" : ""}</button>`).join("")}</div>
-    <label class="dot-cpick" style="background:${c}"><span style="color:${inkOn(c)}">${DOT_SYM[d.cur]}</span><b style="color:${inkOn(c)}">눌러서 색 바꾸기</b><input type="color" id="dot-editc" value="${c}"></label>
+    <div class="dot-pal">${d.pal.map((x, i) => `<button type="button" class="dot-sw" data-dot-pc="${i}" style="background:${x}" aria-pressed="${d.cur === i}" aria-label="${i === 0 ? "바탕색" : `${i + 1}번 색`}"><span style="color:${inkOn(x)}">${dotSym(d.kind, i)}</span>${i === 0 ? "<small>바탕</small>" : ""}</button>`).join("")}</div>
+    <label class="dot-cpick" style="background:${c}"><span style="color:${inkOn(c)}">${dotSym(d.kind, d.cur)}</span><b style="color:${inkOn(c)}">눌러서 색 바꾸기</b><input type="color" id="dot-editc" value="${c}"></label>
     <p class="dot-pop-sub">${d.cur === 0 ? "바탕색은 지울 수 없고 색만 바꿀 수 있어요." : `이 색으로 칠한 칸: ${d.cells.filter(v => v === d.cur).length}개`}</p>
     <div class="dot-pop-ft">${d.cur > 0 ? `<button type="button" class="ghost-btn danger" data-dot-cdel>이 색 삭제</button>` : ""}<button type="button" class="primary" data-dot-popx>완료</button></div></div>`;
 }
