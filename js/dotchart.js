@@ -57,13 +57,13 @@ function dotDraw(cv, d, opt = {}) {
   // 칸 선: 5칸마다 굵게
   for (let c = 0; c <= d.w; c++) { const bold = c % 5 === 0 || c === d.w; ctx.strokeStyle = bold ? "rgba(0,0,0,.55)" : "rgba(0,0,0,.18)"; ctx.lineWidth = bold ? 1.4 : 1; ctx.beginPath(); ctx.moveTo(L + c * cs + .5, T); ctx.lineTo(L + c * cs + .5, T + d.h * cs); ctx.stroke(); }
   for (let r = 0; r <= d.h; r++) { const fb = d.h - r, bold = fb % 5 === 0 || r === 0; ctx.strokeStyle = bold ? "rgba(0,0,0,.55)" : "rgba(0,0,0,.18)"; ctx.lineWidth = bold ? 1.4 : 1; ctx.beginPath(); ctx.moveTo(L, T + r * cs + .5); ctx.lineTo(L + d.w * cs, T + r * cs + .5); ctx.stroke(); }
-  if (cur >= 0 && cur < d.h) { const y = T + (d.h - 1 - cur) * cs; ctx.strokeStyle = "#7B5CE0"; ctx.lineWidth = 3; ctx.strokeRect(L - 1, y - 1, d.w * cs + 2, cs + 2); }
+  if (cur >= 0 && cur < d.h) { const y = T + (d.h - 1 - cur) * cs; ctx.strokeStyle = "#8A3348"; ctx.lineWidth = 3; ctx.strokeRect(L - 1, y - 1, d.w * cs + 2, cs + 2); }
   // 왼쪽: 단 번호 · 오른쪽: 뜨는 방향(왕복 기준, 1단은 오른쪽에서 시작) · 아래: 코 번호
   ctx.font = "600 10px 'IBM Plex Mono', monospace"; ctx.textBaseline = "middle";
   for (let fb = 1; fb <= d.h; fb++) {
     const y = T + (d.h - fb) * cs + cs / 2;
-    if (fb === 1 || fb % 5 === 0 || fb === cur + 1) { ctx.textAlign = "right"; ctx.fillStyle = fb === cur + 1 ? "#7B5CE0" : fb <= cur ? "#2F9E6B" : "#6F6A7E"; ctx.fillText(fb <= cur ? "✓" : fb, L - 5, y); }
-    if (cs >= 9) { ctx.textAlign = "left"; ctx.fillStyle = fb === cur + 1 ? "#7B5CE0" : "rgba(111,106,126,.75)"; ctx.fillText(fb % 2 ? "◀" : "▶", L + d.w * cs + 5, y); }
+    if (fb === 1 || fb % 5 === 0 || fb === cur + 1) { ctx.textAlign = "right"; ctx.fillStyle = fb === cur + 1 ? "#8A3348" : fb <= cur ? "#2F9E6B" : "#6F6A7E"; ctx.fillText(fb <= cur ? "✓" : fb, L - 5, y); }
+    if (cs >= 9) { ctx.textAlign = "left"; ctx.fillStyle = fb === cur + 1 ? "#8A3348" : "rgba(111,106,126,.75)"; ctx.fillText(fb % 2 ? "◀" : "▶", L + d.w * cs + 5, y); }
   }
   ctx.textAlign = "center"; ctx.fillStyle = "#6F6A7E";
   for (let c = 1; c <= d.w; c++) if (c === 1 || c % 5 === 0) ctx.fillText(c, L + (c - .5) * cs, T + d.h * cs + 9);
@@ -196,7 +196,7 @@ function dotSave() {
   if (old) Object.assign(old, data, { row: Math.min(old.row || 0, d.h) });
   else myPats.push(Object.assign({ id: "d" + Date.now().toString(36), row: 0, created: Date.now() }, data));
   if (!mySave()) return;   // 저장 공간 부족 — 그림은 그대로 두고 알림만
-  dotDraft(false); d.base = null; closeSheets(); if (!d.fromPr) { state.tab = "patterns"; state.mode = "mine"; } saveLocal(); render(); toast(`${dotChartName(d.kind)}을 ${old ? "고쳤어요" : "저장했어요"}`);
+  dotDraft(false); d.base = null; closeSheets(); if (!d.fromPr) { state.tab = "mine"; state.mcat = "all"; } saveLocal(); render(); toast(`${dotChartName(d.kind)}을 ${old ? "고쳤어요" : "저장했어요"}`);
 }
 
 // ----- 보면서 뜨기 -----
@@ -226,7 +226,7 @@ function dotOpenView(p) {
         <select data-knit-map="${i}" aria-label="${i + 1}번 색을 뜰 실"><option value="" data-sw="background:${h}">원래 색</option>${state.yarns.map(y => `<option value="${y.id}" data-sw="${yarnSw(y)}"${ymap[i] === y.id ? " selected" : ""}>${esc(yarnLabel(y))}</option>`).join("")}</select></label>`).join("")}
         ${Object.values(ymap).some(Boolean) ? `<button type="button" class="ghost-btn" data-knit-reset>원래 색으로</button>` : ""}</div>`
     : `<div class="dot-wrap view"><canvas id="dot-vcv" aria-label="${dotChartName(p.kind)} ${p.w}코 × ${p.h}단"></canvas></div>
-    <div class="dot-vtools"><button type="button" data-dot-vsym aria-pressed="${dotView.sym}">기호 ${dotView.sym ? "켜짐" : "꺼짐"}</button><span class="my-hint">초록 ✓ 다 뜬 단 · 보라 테두리 지금 단 · ◀▶ 뜨는 방향(왕복 기준)</span></div>`;
+    <div class="dot-vtools"><button type="button" data-dot-vsym aria-pressed="${dotView.sym}">기호 ${dotView.sym ? "켜짐" : "꺼짐"}</button><span class="my-hint">초록 ✓ 다 뜬 단 · 자주색 테두리 지금 단 · ◀▶ 뜨는 방향(왕복 기준)</span></div>`;
   $("mypat-body").innerHTML = `${dotRefRow(p.fromPr)}${vtabsShown}${vbody}
     ${now}
     <div class="my-ctr"><span class="label">단수 세기 · ${p.w}코 × ${p.h}단</span><div class="my-ctr-row"><button type="button" data-dot-row="-1" aria-label="한 단 빼기"${row ? "" : " disabled"}>−</button>
@@ -289,7 +289,7 @@ document.addEventListener("click", e => {
   if (t.closest("[data-knit-toggle]")) { const on = !knitLiveOn(); try { localStorage.setItem("siltare-knit-live", on ? "on" : "off"); } catch (e) {} const box = t.closest(".knit-live"); box.classList.toggle("off", !on); box.querySelector(".kl-box").hidden = !on; t.textContent = on ? "접기" : "펼치기"; if (on) knitLive(); return; }
   if (t.closest("[data-dot-vsym]")) { dotView.sym = !dotView.sym; const p = myPats.find(x => x.id === myView.id); if (p) dotOpenView(p); return; }
   const ed = t.closest("[data-dot-edit]"); if (ed) { const p = myPats.find(x => x.id === ed.dataset.dotEdit); if (p) { closeSheets(); dotOpenEditor(p); } return; }
-  const rw = t.closest("[data-dot-row]"); if (rw) { const p = myPats.find(x => x.id === myView.id); if (p) { p.row = Math.max(0, Math.min(p.h, (p.row || 0) + (+rw.dataset.dotRow))); mySave(); dotOpenView(p); } return; }
+  const rw = t.closest("[data-dot-row]"); if (rw) { const p = myPats.find(x => x.id === myView.id); if (p) { p.row = Math.max(0, Math.min(p.h, (p.row || 0) + (+rw.dataset.dotRow))); p.at = Date.now(); mySave(); dotOpenView(p); } return; }
 });
 document.addEventListener("input", e => {
   if (e.target.id === "dot-name") { dotEd.name = e.target.value; dotDraft(true); }

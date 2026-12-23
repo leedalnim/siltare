@@ -14,7 +14,7 @@ function ctrViews(s, rx) {
 function ctrChartBody(s, rx, info) {
   const done = info.done, hi = done ? -1 : info.hi;
   if (s.pid === "cat") return `<div class="cchart"><div class="cchart-card"><img class="cat-mini" src="${CAT.redraw}" alt="고양이 얼굴 도안 (다시 그린 도안)"></div><p class="cc-cap">단계 목록은 '단계' 보기에서, 기호 뜻은 무늬 상세의 도안에서 볼 수 있어요.</p></div>`;
-  if (rx.chart) return `<div class="kchart"><div class="chart-scroll">${chartHTML(rx.chart, chartHexes(s.cols), hi, labelsFor(s.cols))}</div><p class="cc-cap">${hi >= 0 ? `지금은 ${hi + 1}번 줄이에요. 초록 ✓ = 다 뜬 줄, 보라 = 지금 줄, 흐림 = 아직이에요.` : "겉면에서 본 모양, 아래에서 위로 읽어요."}</p></div>`;
+  if (rx.chart) return `<div class="kchart"><div class="chart-scroll">${chartHTML(rx.chart, chartHexes(s.cols), hi, labelsFor(s.cols))}</div><p class="cc-cap">${hi >= 0 ? `지금은 ${hi + 1}번 줄이에요. 초록 ✓ = 다 뜬 줄, 굵은 줄 = 지금 줄, 흐림 = 아직이에요.` : "겉면에서 본 모양, 아래에서 위로 읽어요."}</p></div>`;
   if (s.craft === "crochet") { const h = crochetChartHTML(s.pid, s.cols, done ? -1 : s.row); if (h) return h; }
   return `<div class="empty-chart">이 무늬는 기호 도안이 없어요. 아래 '도안 전체 보기'를 따라 떠 주세요.</div>`;
 }
@@ -44,7 +44,7 @@ function progressHTML(s, rx, info) {
   if (FILETS[s.pid] && ["dot", "img", "photo"].includes(view)) { filetUI.v = view; body = filetChartHTML(info.done ? -1 : s.row, { noSeg: true, noNow: true }); }
   else if (s.pid === "butterfly" && ["chart", "plan", "photo"].includes(view)) { bfUI.v = view; body = bflyChartHTML(info.done ? -1 : s.row, { noSeg: true }); }
   else if (view === "rows") body = ctrRowsHTML(s, rx, info, kind);
-  else if (view === "pat") body = `<canvas class="prog-cv pw" data-pw="${s.id}" style="height:280px" role="img" aria-label="무늬 확대: ${s.row}단까지 떴어요"></canvas><p class="cc-cap">초록 = 다 뜬 단, 밝은 줄 = 지금 단, 흐림 = 아직이에요. +1을 누르면 지금 단이 한 줄 올라가요.</p>`;
+  else if (view === "pat") body = `<canvas class="prog-cv pw" data-pw="${s.id}" style="height:280px" role="img" aria-label="무늬 확대: ${s.row}단까지 떴어요"></canvas><p class="cc-cap">초록 막대 = 다 뜬 단, 굵은 줄 = 지금 단, 흐림 = 아직이에요. +1을 누르면 지금 단이 한 줄 올라가요.</p>`;
   else if (view === "chart") body = ctrChartBody(s, rx, info);
   else if (view === "all") {
     const cm = Math.round(s.row / s.target * s.l), left = Math.max(0, Math.round(s.l - cm));
@@ -59,6 +59,7 @@ function progressHTML(s, rx, info) {
 // 무늬를 크게 확대한 창: 지금 단까지는 선명하게, 그 위(남은 단)는 흐리게
 function drawPatWindow(cv, s) {
   const fn = DRAW[s.craft] && DRAW[s.craft][s.pid]; if (!fn) return;
+  cv._re = () => drawPatWindow(cv, s);
   const rect = cv.getBoundingClientRect(); if (!rect.width) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(rect.width * dpr); cv.height = Math.round(rect.height * dpr);
@@ -81,7 +82,7 @@ function drawPatWindow(cv, s) {
   if (yl > y0 + 0.5) { ctx.globalAlpha = .74; ctx.fillStyle = bg; ctx.fillRect(x0, y0, fw, yl - y0); ctx.globalAlpha = 1; }
   if (done > 0) {   // 다 뜬 부분: 초록 기운 + 왼쪽 완료 막대
     const dh = Math.min(winH, done * rowH);
-    ctx.fillStyle = "rgba(108, 203, 156, .18)"; ctx.fillRect(x0, y0 + winH - dh, fw, dh);
+    ctx.fillStyle = "rgba(120, 150, 70, .06)"; ctx.fillRect(x0, y0 + winH - dh, fw, dh);
     ctx.fillStyle = cssVar("--ok"); ctx.fillRect(x0 - 6, y0 + winH - dh, 4, dh);
   }
   ctx.strokeStyle = muted; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.strokeRect(x0 + .5, y0 + .5, fw - 1, winH - 1); ctx.setLineDash([]);
@@ -99,6 +100,7 @@ function drawPatWindow(cv, s) {
   if (!once) { ctx.fillText(`${start}단`, x0 - 8, y0 + winH - 6); ctx.fillText(`${start + N - 1}단`, x0 - 8, y0 + 6); }
 }
 function drawProgress(cv, s) {
+  cv._re = () => drawProgress(cv, s);
   let rect = cv.getBoundingClientRect(); if (!rect.width) return;
   cv.style.height = Math.round(Math.min(360, Math.max(170, (rect.width - 62) * s.l / s.w + 54))) + "px";
   rect = cv.getBoundingClientRect();

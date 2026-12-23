@@ -38,6 +38,7 @@ function openSetup(opts) {
   state.setup = { shape: et || (!edit && proj === "shawl" && mode !== "round") ? "tri" : "rect", tri: { ...(et || TRI_DEF), n0: et ? et.n0 : craft === "crochet" ? 2 : 3 },
     pid, craft, proj, mode, editId: edit ? edit.id : null, w: edit && edit.w ? edit.w : dims[0], l: edit && edit.l ? edit.l : dims[1], n: edit ? edit.n : null, r: edit ? edit.target : null };
   if (!edit && $("sheet-pat").hidden === false) { $("sheet-pat").hidden = true; }
+  $("sheet-proj").hidden = true;
   recalcSetup(!edit);
   renderSetup();
   openSheet("sheet-start");

@@ -74,20 +74,6 @@ async function myProcess(file) {
 
 // ----- 무늬 탭의 '내 도안' 목록 -----
 const MY_CRAFT = { crochet: "코바늘", knit: "대바늘", any: "공통" };
-function myListHTML() {
-  const add = `<div class="my-add-row"><button type="button" class="primary my-add-btn" data-my-add>+ 이미지·PDF 도안</button><button type="button" class="primary my-add-btn" data-dot-new>+ 도안 그리기</button></div>
-    <p class="note my-note">인터넷에서 받은 도안 이미지·PDF를 등록하거나, 칸을 칠해 배색 도안·방안 도안을 직접 그릴 수 있어요. 이 기기에만 저장돼요.</p>`;
-  if (!myPats.length) return `<div class="empty">아직 등록한 도안이 없어요.<br>도안 이미지를 올리거나 직접 그려 보세요.</div>${add}`;
-  const items = myPats.slice().sort((a, b) => b.created - a.created).map(p => {
-    const pct = p.target ? Math.min(100, Math.round(p.row / p.target * 100)) : 0;
-    return `<li><button type="button" class="my-card" data-my-open="${p.id}">
-      <span class="my-th${p.type === "dot" ? " dot" : ""}">${p.thumb ? `<img src="${p.thumb}" alt="">` : `<span class="my-pdf">PDF</span>`}${(p.pages || []).length > 1 ? `<i>${p.pages.length}장</i>` : ""}</span>
-      <span class="my-tx"><b>${esc(p.name)}</b><span class="s">${p.type === "dot" ? `${dotChartName(p.kind)} · ${DOT_KIND[dotKindOf(p)]} · ${p.w}×${p.h}` : MY_CRAFT[p.craft] || ""}${p.row ? ` · ${p.row}단${p.target ? ` / ${p.target}단` : ""}` : ""}</span>
-      ${p.target ? `<span class="pbar sm"><i style="width:${pct}%"></i></span>` : ""}</span></button></li>`;
-  }).join("");
-  return `${add}<ul class="my-list">${items}</ul>`;
-}
-
 // ----- 등록 시트 -----
 let myDraft = { files: [] };
 function myPrevHTML() {
@@ -145,7 +131,7 @@ async function mySubmit() {
     myPats.push({ id, name: $("my-name").value.trim() || "이름 없는 도안", craft: myDraft.craft || "crochet", url: $("my-url").value.trim(), memo: $("my-memo").value.trim(),
       target: tg > 0 ? tg : 0, row: 0, pages, thumb: (myDraft.files.find(f => f.thumb) || {}).thumb || null, mark: { y: .1, h: .08, on: true }, created: Date.now() });
     mySave(); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-    closeSheets(); state.tab = "patterns"; state.mode = "mine"; saveLocal(); render(); toast("도안을 저장했어요");
+    closeSheets(); state.tab = "mine"; state.mcat = "all"; saveLocal(); render(); toast("도안을 저장했어요");
   } catch (e) { btn.disabled = false; btn.textContent = "도안 저장"; toast("저장하지 못했어요. 저장 공간을 확인해 주세요"); }
 }
 
@@ -210,12 +196,12 @@ document.addEventListener("click", e => {
     if (a === "thick") { m.h = Math.min(.3, m.h * 1.33); m.y = Math.min(m.y, 1 - m.h); }
     mySave(); const sc = $("my-scroll"), top = sc ? sc.scrollTop : 0; myOpenView(p.id, true).then(() => { const s2 = $("my-scroll"); if (s2) s2.scrollTop = top; }); return;
   }
-  const rw = t.closest("[data-my-row]"); if (rw && p) { p.row = Math.max(0, p.row + (+rw.dataset.myRow)); mySave(); const o = document.querySelector(".my-ctr output"); if (o) o.innerHTML = `<b>${p.row}</b>단${p.target ? ` <small>/ ${p.target}단</small>` : ""}`; const bar = document.querySelector(".my-ctr .pbar i"); if (bar && p.target) bar.style.width = Math.min(100, Math.round(p.row / p.target * 100)) + "%"; const mn = document.querySelector('[data-my-row="-1"]'); if (mn) mn.disabled = !p.row; return; }
+  const rw = t.closest("[data-my-row]"); if (rw && p) { p.row = Math.max(0, p.row + (+rw.dataset.myRow)); p.at = Date.now(); mySave(); const o = document.querySelector(".my-ctr output"); if (o) o.innerHTML = `<b>${p.row}</b>단${p.target ? ` <small>/ ${p.target}단</small>` : ""}`; const bar = document.querySelector(".my-ctr .pbar i"); if (bar && p.target) bar.style.width = Math.min(100, Math.round(p.row / p.target * 100)) + "%"; const mn = document.querySelector('[data-my-row="-1"]'); if (mn) mn.disabled = !p.row; return; }
   const ed = t.closest("[data-my-edit]"); if (ed && p) {
     const nm = prompt("도안 이름", p.name); if (nm === null) return;
     const mm = prompt("메모", p.memo || ""); const tg = prompt("목표 단수 (비우면 없음)", p.target || "");
     p.name = nm.trim() || p.name; if (mm !== null) p.memo = mm.trim(); if (tg !== null) p.target = Math.max(0, parseInt(tg, 10) || 0);
-    mySave(); myOpenView(p.id, true); if (state.tab === "patterns" && state.mode === "mine") renderPatterns(); return;
+    mySave(); myOpenView(p.id, true); if (state.tab === "mine") renderMine(); return;
   }
   const dl = t.closest("[data-my-del]"); if (dl && p) {
     if (!confirm(`'${p.name}' 도안을 삭제할까요? 파일도 함께 지워져요.`)) return;
@@ -261,7 +247,7 @@ async function myReceiveShared() {
       await c.delete(k);
     }
     history.replaceState(null, "", location.pathname);
-    state.tab = "patterns"; state.mode = "mine"; saveLocal(); render();
+    state.tab = "mine"; state.mcat = "all"; saveLocal(); render();
     if (files.length) myOpenAdd(files); else toast("공유된 이미지를 받지 못했어요");
   } catch (e) {}
 }

@@ -79,8 +79,8 @@ function cchartGridSVG(spec, hexes, hi = -1) {
     if (row.bg != null && hexes[row.bg]) s += `<rect x="${pad}" y="${y}" width="${C * cw}" height="${ch}" fill="${hexes[row.bg]}" stroke="none" opacity=".92"/>`;
     const ink = row.bg != null && hexes[row.bg] ? inkOn(hexes[row.bg]) : null;
     const cur = ri === hi, upc = hi >= 0 && ri > hi, dn = hi >= 0 && ri < hi;
-    if (dn) s += `<rect x="${pad - 4}" y="${y}" width="${C * cw + 8}" height="${ch}" rx="6" fill="#2FA36E" fill-opacity=".24"/>`;
-    if (cur) s += `<rect x="${pad - 4}" y="${y}" width="${C * cw + 8}" height="${ch}" rx="6" fill="#B9A0FF" fill-opacity=".38" stroke="#7B5CE0" stroke-width="1.6"/>`;
+    if (dn) s += `<rect x="${pad - 4}" y="${y}" width="${C * cw + 8}" height="${ch}" rx="6" fill="#8DA03C" fill-opacity=".24"/>`;
+    if (cur) s += `<rect x="${pad - 4}" y="${y}" width="${C * cw + 8}" height="${ch}" rx="6" fill="#D79AA6" fill-opacity=".38" stroke="#8A3348" stroke-width="1.6"/>`;
     s += `<g${ink ? ` style="color:${ink}"` : ""}${upc ? ' opacity=".3"' : ""}>`;
     row.it.forEach(([g, x, span = 1]) => {
       if (g === "arc") {
@@ -147,9 +147,9 @@ function cchartRadialSVG(pid, cur = -1) {
     R.push(s); bands.push(sq(80, 26));
     cap = "고리에서 시작해 단마다 한 겹씩 커져요. 부채꼴 = 한 코에 한길긴뜨기 3코, 작은 타원 = 사슬 · 모서리는 사슬 2코";
   }
-  // 단별 색: 다 뜬 단 = 초록, 지금 단 = 보라 띠, 아직 = 흐리게
+  // 단별 색: 다 뜬 단 = 초록, 지금 단 = 자주색 띠, 아직 = 흐리게
   let body = "";
-  if (cur >= 0 && cur < R.length) body += `<g fill="none" stroke="#B9A0FF" stroke-opacity=".45">${bands[cur]}</g>`;
+  if (cur >= 0 && cur < R.length) body += `<g fill="none" stroke="#D79AA6" stroke-opacity=".45">${bands[cur]}</g>`;
   R.forEach((s, i) => {
     const st = cur < 0 ? "" : i < cur ? ' style="color:#1F8A5A"' : i === cur ? ' style="color:#4B2FB0"' : ' opacity=".28"';
     body += `<g${st}>${s}</g>`;
@@ -387,15 +387,15 @@ function filetDotSVG(cur) {
   for (let r = 0; r <= F.rows; r++) s += `<path d="M${L} ${T + r * cs}H${L + F.cols * cs}" stroke="#000" stroke-opacity="${(F.rows - r) % 5 ? .14 : .4}" stroke-width="${(F.rows - r) % 5 ? .5 : .9}"/>`;
   const yTop = k => T + (F.topDown ? k - 1 : F.rows - k) * cs;   // k단 칸의 위쪽 선
   if (cur >= 0) {
-    if (cur > 0) s += `<rect x="${L}" y="${F.topDown ? T : yTop(cur)}" width="${F.cols * cs}" height="${cur * cs}" fill="#2FA36E" fill-opacity=".3"/>`;
+    if (cur > 0) s += `<rect x="${L}" y="${F.topDown ? T : yTop(cur)}" width="${F.cols * cs}" height="${cur * cs}" fill="#8DA03C" fill-opacity=".3"/>`;
     if (cur < F.rows) {
       s += F.topDown ? `<rect x="${L}" y="${yTop(cur + 1) + cs}" width="${F.cols * cs}" height="${(F.rows - cur - 1) * cs}" fill="#fff" fill-opacity=".55"/>`
         : `<rect x="${L}" y="${T}" width="${F.cols * cs}" height="${yTop(cur + 1) - T}" fill="#fff" fill-opacity=".55"/>`;
-      s += `<rect class="filet-band" x="${L - 2}" y="${yTop(cur + 1) - 1}" width="${F.cols * cs + 4}" height="${cs + 2}" fill="#B9A0FF" fill-opacity=".3" stroke="#7B5CE0" stroke-width="2"/>`;
+      s += `<rect class="filet-band" x="${L - 2}" y="${yTop(cur + 1) - 1}" width="${F.cols * cs + 4}" height="${cs + 2}" fill="#D79AA6" fill-opacity=".3" stroke="#8A3348" stroke-width="2"/>`;
     }
   }
   s += `</g>`;
-  if (cur >= 0 && cur < F.rows) s += `<text x="${L + F.cols * cs + 4}" y="${yTop(cur + 1) + cs - 1.5}" font-size="9" font-weight="700" fill="#7B5CE0">${!filetBack(cur + 1) || mir ? "◀" : "▶"}${cur + 1}</text>`;
+  if (cur >= 0 && cur < F.rows) s += `<text x="${L + F.cols * cs + 4}" y="${yTop(cur + 1) + cs - 1.5}" font-size="9" font-weight="700" fill="#8A3348">${!filetBack(cur + 1) || mir ? "◀" : "▶"}${cur + 1}</text>`;
   for (let k = 1; k <= F.rows; k++) if (k === 1 || k % 5 === 0) s += `<text x="${L - 3}" y="${yTop(k) + cs - 2}" font-size="7.5" text-anchor="end" fill="${cur >= 0 && k <= cur ? "#1F8A5A" : "#6F6A7E"}">${k}</text>`;
   return `<svg class="filet-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${F.name} 방안 도안 ${F.cols}칸 × ${F.rows}단">${s}</svg>`;
 }
@@ -403,11 +403,11 @@ function filetImgSVG(cur) {
   const F = FT, ph = (F.y1 - F.y0) / F.rows, yOf = k => F.topDown ? F.y0 + (k - 1) * ph : F.y1 - k * ph;   // k단의 위쪽 선
   let ov = "";
   if (cur >= 0) {
-    if (cur > 0) ov += `<rect x="${F.x0}" y="${F.topDown ? F.y0 : yOf(cur)}" width="${F.x1 - F.x0}" height="${cur * ph}" fill="#2FA36E" fill-opacity=".28"/>`;
+    if (cur > 0) ov += `<rect x="${F.x0}" y="${F.topDown ? F.y0 : yOf(cur)}" width="${F.x1 - F.x0}" height="${cur * ph}" fill="#8DA03C" fill-opacity=".28"/>`;
     if (cur < F.rows) {
       ov += F.topDown ? `<rect x="${F.x0}" y="${yOf(cur + 2)}" width="${F.x1 - F.x0}" height="${F.y1 - yOf(cur + 2)}" fill="#17141F" fill-opacity=".4"/>`
         : `<rect x="${F.x0}" y="${F.y0}" width="${F.x1 - F.x0}" height="${yOf(cur + 1) - F.y0}" fill="#17141F" fill-opacity=".4"/>`;
-      ov += `<rect class="filet-band" x="${F.x0 - 2}" y="${yOf(cur + 1)}" width="${F.x1 - F.x0 + 4}" height="${ph}" fill="#B9A0FF" fill-opacity=".35" stroke="#7B5CE0" stroke-width="1.2"/>`;
+      ov += `<rect class="filet-band" x="${F.x0 - 2}" y="${yOf(cur + 1)}" width="${F.x1 - F.x0 + 4}" height="${ph}" fill="#D79AA6" fill-opacity=".35" stroke="#8A3348" stroke-width="1.2"/>`;
     }
   }
   let num = "";
@@ -423,7 +423,7 @@ function filetChartHTML(hiRow, opt = {}) {
   const now = !opt.noNow && cur >= 0 && cur < F.rows ? `<div class="filet-now fr-now">${filetRowBody(cur + 1)}</div>` : "";
   const first = F.topDown ? "맨 위 줄이 1단이에요(위에서 아래로 떠요)" : "맨 아래 줄이 1단", hasV = F.grid.some(r => /[v=]/.test(r)), hasN = F.grid.some(r => r.includes(" "));
   const legend = dot ? `<p class="cc-cap">■ 채운 칸 · □ 빈 칸${hasV ? ` · <b style="color:#C0563B">V</b> 레이스(2칸) · ═ 넓은 빈 칸(2칸)` : ""}${hasN ? " · 회색은 뜨지 않는 칸" : ""}. ${first}${F.topDown ? ". 홀수 단은 오른쪽부터 읽어요." : "이고, 홀수 단은 오른쪽부터 읽어요."}</p>` : `<p class="cc-cap">받은 원본 모눈 도안이에요. ${first}${F.topDown ? "." : "이에요."}</p>`;
-  const cap = cur < 0 ? "" : cur >= F.rows ? `<p class="cc-cap">모든 단을 다 떴어요!</p>` : `<p class="cc-cap">초록 = 다 뜬 단 · 보라 띠 = 지금 단 · 흐림 = 아직이에요.</p>`;
+  const cap = cur < 0 ? "" : cur >= F.rows ? `<p class="cc-cap">모든 단을 다 떴어요!</p>` : `<p class="cc-cap">초록 = 다 뜬 단 · 자주색 띠 = 지금 단 · 흐림 = 아직이에요.</p>`;
   if (photo) return `<div class="cchart filet">${tools.replace(/<button type="button" class="ghost-btn" data-filet-z[^]*?<\/button>/, "")}${now}
     ${photoFigure(F.photo, F.name, F.photoCap)}</div>`;
   return `<div class="cchart filet">${tools}${now}<div class="cchart-card filet-scroll" data-filet-scroll style="--fz:${filetUI.scale}">${dot ? filetDotSVG(cur) : filetImgSVG(cur)}</div>${filetMirror(cur) ? `<p class="cc-cap flip-note">↔ ${cur + 1}단은 편물을 뒤집어 뜨는 단이라, 내 쪽에서 보이는 대로 도안을 좌우로 뒤집어 보여 줘요.</p>` : ""}${cap}${legend}</div>`;
@@ -449,12 +449,12 @@ function crochetChartHTML(pid, cols, hiRow = -1) {
   const hexes = chartHexes(cols);
   if (["flower", "amigu", "granny"].includes(pid)) {
     const rr = hiRow >= 0 ? radialRound(pid, hiRow) : { i: -1 }, r = cchartRadialSVG(pid, rr.i);
-    const prog = hiRow < 0 ? "" : rr.i >= r.n ? "모든 고리를 다 떴어요. " : `지금은 안쪽에서 ${rr.i + 1}번째 고리예요. 초록 = 다 뜬 단, 보라 띠 = 지금 단, 흐림 = 아직이에요. `;
+    const prog = hiRow < 0 ? "" : rr.i >= r.n ? "모든 고리를 다 떴어요. " : `지금은 안쪽에서 ${rr.i + 1}번째 고리예요. 초록 = 다 뜬 단, 자주색 띠 = 지금 단, 흐림 = 아직이에요. `;
     return `<div class="cchart"><div class="cchart-card">${r.svg}</div><p class="cc-cap">${prog}${rr.note ? rr.note + " " : ""}${r.cap}</p></div>`;
   }
   if (CCHART[pid]) {
     const spec = CCHART[pid](cols), hi = hiRow >= 0 ? hiRow % spec.rows.length : -1;
-    return `<div class="cchart"><div class="cchart-card scroll">${cchartGridSVG(spec, hexes, hi)}</div><p class="cc-cap">${hi >= 0 ? `지금은 ${hi + 1}번 줄이에요. 초록 ✓ = 다 뜬 줄, 보라 띠 = 지금 줄, 흐림 = 아직이에요. ` : ""}겉면에서 본 모양, 아래에서 위로 읽어요. 왕복으로 뜨면 단마다 읽는 방향이 바뀌어요.</p></div>`;
+    return `<div class="cchart"><div class="cchart-card scroll">${cchartGridSVG(spec, hexes, hi)}</div><p class="cc-cap">${hi >= 0 ? `지금은 ${hi + 1}번 줄이에요. 초록 ✓ = 다 뜬 줄, 자주색 띠 = 지금 줄, 흐림 = 아직이에요. ` : ""}겉면에서 본 모양, 아래에서 위로 읽어요. 왕복으로 뜨면 단마다 읽는 방향이 바뀌어요.</p></div>`;
   }
   return null;
 }
@@ -557,8 +557,8 @@ function bflyChartSVG(hi) {
   let s = "";
   rows.forEach((m, ri) => {
     const yb = T + (rows.length - ri) * h - 4, yt = yb - h + 10, cur = ri === hi, dn = hi >= 0 && ri < hi, up = hi >= 0 && ri > hi;
-    if (dn) s += `<rect x="${L - 10}" y="${yt - 6}" width="${21 * u + 20}" height="${h}" rx="6" fill="#2FA36E" fill-opacity=".2" stroke="none"/>`;
-    if (cur) s += `<rect x="${L - 10}" y="${yt - 6}" width="${21 * u + 20}" height="${h}" rx="6" fill="#B9A0FF" fill-opacity=".38" stroke="#7B5CE0" stroke-width="1.6"/>`;
+    if (dn) s += `<rect x="${L - 10}" y="${yt - 6}" width="${21 * u + 20}" height="${h}" rx="6" fill="#8DA03C" fill-opacity=".2" stroke="none"/>`;
+    if (cur) s += `<rect x="${L - 10}" y="${yt - 6}" width="${21 * u + 20}" height="${h}" rx="6" fill="#D79AA6" fill-opacity=".38" stroke="#8A3348" stroke-width="1.6"/>`;
     let g = "";
     const cells = BF_ROW[m].c, posts = new Set([0]);
     for (let c = 0; c < 7; c++) {
@@ -594,9 +594,9 @@ function bflyPlanSVG(cur) {
   s += `<text x="${x0 - 26}" y="${y + 40}" font-size="11" fill="#6F6A7E">끈</text><text x="${W - x0 + 14}" y="${y + 40}" font-size="11" fill="#6F6A7E">끈</text>`;
   if (cur >= 0) {
     const k = Math.min(cur + 1, N), done = cur >= N, xm = X(k);
-    if (cur > 0) s += `<rect x="${x0}" y="${y - hw - 4}" width="${X(Math.min(cur, N)) - x0}" height="${hw * 2 + 8}" fill="#2FA36E" fill-opacity=".22"/>`;
-    if (!done) s += `<path d="M${xm} ${y - hw - 8}V${y + hw + 4}" stroke="#7B5CE0" stroke-width="3"/><text x="${xm}" y="${y - hw - 12}" font-size="12" font-weight="700" text-anchor="middle" fill="#7B5CE0">지금 ${k}단</text>`;
-    else if (cur < R.length) s += `<text x="${W / 2}" y="${y - hw - 12}" font-size="11" font-weight="700" text-anchor="middle" fill="#7B5CE0">편물 완성! 끈을 달아요</text>`;
+    if (cur > 0) s += `<rect x="${x0}" y="${y - hw - 4}" width="${X(Math.min(cur, N)) - x0}" height="${hw * 2 + 8}" fill="#8DA03C" fill-opacity=".22"/>`;
+    if (!done) s += `<path d="M${xm} ${y - hw - 8}V${y + hw + 4}" stroke="#8A3348" stroke-width="3"/><text x="${xm}" y="${y - hw - 12}" font-size="12" font-weight="700" text-anchor="middle" fill="#8A3348">지금 ${k}단</text>`;
+    else if (cur < R.length) s += `<text x="${W / 2}" y="${y - hw - 12}" font-size="11" font-weight="700" text-anchor="middle" fill="#8A3348">편물 완성! 끈을 달아요</text>`;
   }
   return `<svg class="cchart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="머리띠 구성도: 끝, 귀 덮개, 나비 레이스, 귀 덮개, 끝">${s}</svg>`;
 }
@@ -609,7 +609,7 @@ function bflyChartHTML(hiRow, opt = {}) {
   if (v === "photo") return `<div class="cchart">${seg}${photoFigure("images/ref/butterflyband.webp", "나비 레이스 머리띠", "같은 나비 레이스로 뜬 머리띠예요. 귀마개로 쓰려면 양 끝을 한길긴뜨기로 채워 귀를 덮어요.")}${photoFigure("images/ref/butterflyband-2.webp", "나비 레이스 귀마개 머리띠", "양 끝을 한길긴뜨기로 채워 귀를 덮고, 사슬 끈을 달아 묶는 귀마개 머리띠예요.")}</div>`;
   if (v === "plan") return `<div class="cchart">${seg}<div class="cchart-card scroll">${bflyPlanSVG(cur)}</div><p class="cc-cap">${now ? `지금은 ${BF_SEC[now.sec]} 부분이에요. ` : ""}뾰족한 한쪽 끝부터 반대쪽 끝까지 한 장으로 이어 떠요. 진한 부분(귀 덮개)은 한길긴뜨기로 꽉 채워 귀를 가려요. 머리 크기에 맞게 나비 수(3~5개)나 귀 덮개 단수를 바꿔도 돼요.</p></div>`;
   const hi = bflyChartRow(cur);
-  const where = cur < 0 ? "" : cur >= R.length ? "모든 단을 다 떴어요! " : hi >= 0 ? `지금 단은 ${hi === 0 ? "빈 칸 줄" : `나비 ${hi}번째 줄`}이에요. 초록 ✓ = 다 뜬 줄, 보라 = 지금 줄이에요. ` : `지금은 ${BF_SEC[now.sec]} 부분이라 이 도안은 쓰지 않아요. '구성도'에서 위치를 볼 수 있어요. `;
+  const where = cur < 0 ? "" : cur >= R.length ? "모든 단을 다 떴어요! " : hi >= 0 ? `지금 단은 ${hi === 0 ? "빈 칸 줄" : `나비 ${hi}번째 줄`}이에요. 초록 ✓ = 다 뜬 줄, 자주색 = 지금 줄이에요. ` : `지금은 ${BF_SEC[now.sec]} 부분이라 이 도안은 쓰지 않아요. '구성도'에서 위치를 볼 수 있어요. `;
   return `<div class="cchart">${seg}<div class="cchart-card scroll">${bflyChartSVG(hi)}</div><p class="cc-cap">${where}나비 1~6줄을 ${BFLY.rep}번 반복해요. 한 칸 = 3코: <b>□</b> 빈 칸은 한길긴 1 + 사슬 2, <b>■</b> 채운 칸은 한길긴 3. 기호: 사선 그은 기둥 = 한길긴뜨기 · ○ = 사슬 · × = 짧은뜨기. 무늬가 좌우 대칭이라 왕복으로 떠도 읽는 방향은 상관없어요.</p>${orig}</div>`;
 }
 document.addEventListener("click", e => {
@@ -621,7 +621,7 @@ document.addEventListener("click", e => {
 
 // ---------- 원형 레이스 도일리 ----------
 // 받은 원본 기호 도안(반쪽 그림)을 그대로 보여 줘요. 다시 그리지 않아요.
-// 단마다 가운데(cx, cy)에서 바깥 경계까지 거리(r, 원본 이미지 픽셀)를 재 두고, 다 뜬 단은 초록, 지금 단은 보라 띠로 원본 위에 칠해요.
+// 단마다 가운데(cx, cy)에서 바깥 경계까지 거리(r, 원본 이미지 픽셀)를 재 두고, 다 뜬 단은 초록, 지금 단은 자주색 띠로 원본 위에 칠해요.
 // 10~14단은 원본에서 단이 엇갈려 그려져 있어서 띠 위치가 어림값이에요.
 const DOILY = { src: "images/ref/doily-chart.webp", iw: 638, ih: 1238, cx: 570, cy: 651.5, rounds: [
   { r: 42, n: "한길긴뜨기 단 (가운데 고리에서 퍼지는 기둥 16코)" }, { r: 86, n: "두길긴뜨기 + 사슬 단" }, { r: 122, n: "3코 모아뜨기(잎) + 사슬 단" },
@@ -637,8 +637,8 @@ function doilySVG(cur = -1) {
   let ov = "";
   if (cur >= 0) {
     const rIn = cur > 0 ? R[cur - 1].r : 0;
-    if (cur > 0) ov += `<circle cx="${D.cx}" cy="${D.cy}" r="${rIn}" fill="#2FA36E" fill-opacity=".26"/>`;
-    if (cur < N) { ov += ring(rIn, R[cur].r, "#B9A0FF", .45, ` stroke="#7B5CE0" stroke-width="2"`); ov += ring(R[cur].r, 900, "#17141F", .35); }
+    if (cur > 0) ov += `<circle cx="${D.cx}" cy="${D.cy}" r="${rIn}" fill="#8DA03C" fill-opacity=".26"/>`;
+    if (cur < N) { ov += ring(rIn, R[cur].r, "#D79AA6", .45, ` stroke="#8A3348" stroke-width="2"`); ov += ring(R[cur].r, 900, "#17141F", .35); }
   }
   return `<svg class="filet-svg doily-svg" viewBox="0 0 ${D.iw} ${D.ih}" role="img" aria-label="원형 레이스 원본 기호 도안${cur >= 0 && cur < N ? `, 지금 ${cur + 1}단 표시` : ""}"><image href="${D.src}" x="0" y="0" width="${D.iw}" height="${D.ih}"/>${ov}</svg>`;
 }
@@ -646,5 +646,5 @@ function doilyChartHTML(hiRow) {
   const N = DOILY.rounds.length, cur = hiRow >= 0 ? Math.min(hiRow, N) : -1;
   const zoom = `<button type="button" class="ghost-btn" data-filet-z aria-pressed="${filetUI.scale > 1.05}">${filetUI.scale > 1.05 ? "− 화면에 맞추기" : "＋ 크게 보기"}</button>`;
   const now = cur >= 0 && cur < N ? `<div class="filet-now"><b>${cur + 1}단</b> · ${DOILY.rounds[cur].n}</div>` : cur >= N ? `<p class="cc-cap">모든 단을 다 떴어요!</p>` : "";
-  return `<div class="cchart filet"><div class="filet-tools">${zoom}</div>${now}<div class="cchart-card filet-scroll" data-filet-scroll style="--fz:${filetUI.scale}">${doilySVG(cur)}</div><p class="cc-cap">${cur >= 0 ? "초록 = 다 뜬 단 · 보라 띠 = 지금 단 · 어둡게 = 아직이에요. " : ""}받은 원본 도안(반쪽) 그대로예요. 가운데 고리부터 바깥으로 떠요. 코 수는 원본 기호를 세어 주세요. 기호가 영국식이라 double crochet = 짧은뜨기, half treble = 긴뜨기, treble = 한길긴뜨기, double treble = 두길긴뜨기예요. 10~14단은 원본에서 단이 엇갈려 그려져 있어 띠 위치가 조금 어긋날 수 있어요.</p></div>`;
+  return `<div class="cchart filet"><div class="filet-tools">${zoom}</div>${now}<div class="cchart-card filet-scroll" data-filet-scroll style="--fz:${filetUI.scale}">${doilySVG(cur)}</div><p class="cc-cap">${cur >= 0 ? "초록 = 다 뜬 단 · 자주색 띠 = 지금 단 · 어둡게 = 아직이에요. " : ""}받은 원본 도안(반쪽) 그대로예요. 가운데 고리부터 바깥으로 떠요. 코 수는 원본 기호를 세어 주세요. 기호가 영국식이라 double crochet = 짧은뜨기, half treble = 긴뜨기, treble = 한길긴뜨기, double treble = 두길긴뜨기예요. 10~14단은 원본에서 단이 엇갈려 그려져 있어 띠 위치가 조금 어긋날 수 있어요.</p></div>`;
 }

@@ -14,7 +14,7 @@ function applyTheme() {
   const t = themePref(), root = document.documentElement;
   if (t === "auto") delete root.dataset.theme; else root.dataset.theme = t;
   const b = $("theme-btn"); if (b) { b.innerHTML = THEME_ICON[t]; b.setAttribute("aria-label", "화면 밝기: " + THEME_NAME[t]); b.title = "화면 밝기: " + THEME_NAME[t]; }
-  const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
+  const bg = getComputedStyle(root).getPropertyValue("--head").trim();
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute("content", bg));
 }
 document.addEventListener("click", e => {

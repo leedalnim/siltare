@@ -77,7 +77,7 @@ function renderSymGrid() {
 function renderGuide() {
   const crochet = state.craft === "crochet", cats = SYM_CATS[state.craft];
   if (!cats.some(c => c[0] === guideUI.cat)) guideUI.cat = "all";
-  let h = `<div class="view-title"><h2 id="h-guide">기호 사전</h2><span class="meta">${craftName()} 기준 · <span id="sym-count"></span></span></div>`;
+  let h = `<h3 class="sr" id="h-guide">기호 사전 <span id="sym-count"></span></h3>`;
   h += `<div class="sym-top">`;
   if (crochet) h += heightChartHTML();
   h += `<label class="sym-search"><span class="sr">기호 검색</span><input id="sym-q" type="search" placeholder="이름·약어로 찾기 (예: 한길, dc, 늘림)" value="${esc(guideUI.q)}" autocomplete="off"></label>

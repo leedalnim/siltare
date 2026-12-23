@@ -34,7 +34,7 @@ function barDetail() {
   document.querySelector(".topbar").classList.toggle("detail", !!s); bd.hidden = !s;
   if (!s) { bd.innerHTML = ""; return; }
   const delC = isConfirming("del", s.id);
-  bd.innerHTML = `<button type="button" class="bar-btn" data-sess-back aria-label="단수 세기 목록으로">${BAR_ICON.back}<span>단수 세기</span></button>
+  bd.innerHTML = `<button type="button" class="bar-btn" data-sess-back aria-label="뜨는 중 목록으로">${BAR_ICON.back}<span>뜨는 중</span></button>
     <button type="button" class="bar-btn del${delC ? " warn" : ""}" data-sess-del="${s.id}" aria-label="${delC ? "한 번 더 누르면 삭제돼요" : "이 카운터 삭제"}">${BAR_ICON.del}${delC ? "<span>한 번 더 누르면 삭제</span>" : ""}</button>`;
 }
 // 코 세기: 이 단에서 세야 할 코 수 (삼각형은 단이 끝났을 때 콧수, 필레는 칸 수, 나머지는 코 잡은 수)
@@ -96,19 +96,7 @@ function renderCounter() {
   const s = state.sessions.find(x => x.id === state.sess);
   if (!s) {
     state.sess = null;
-    let html = `<div class="view-title"><h2 id="h-counter">단수 세기</h2><span class="meta">${state.sessions.length ? `${state.sessions.length}개 뜨는 중` : ""}</span></div>`;
-    html += `<button type="button" class="primary wide" data-new-sess>+ 새 단수 세기</button>`;
-    if (!state.sessions.length) {
-      html += `<div class="empty">아직 뜨는 중인 작품이 없어요. 위 버튼으로 무늬를 고르면 단수 카운터가 생겨요.</div>`;
-    } else {
-      html += `<ul class="sess-list">${state.sessions.map(x => {
-        const p = PATTERNS[x.craft].find(q => q.id === x.pid), pr = projFind(x.craft, x.proj);
-        const rx = recipe(x.craft, x.pid, x.cols, x.mode), info = rowInfo(rx, x.row);
-        return `<li><button type="button" class="sess" data-sess="${x.id}"><canvas data-ss="${x.id}" aria-hidden="true"></canvas>
-          <span><b>${p ? p.name : ""}${pr ? ` · ${pr.name}` : ""}</b><span class="s">${craftName(x.craft)} · ${info.done ? "완성!" : `${x.row}단 완료${x.target ? ` / 목표 ${x.target}단` : ""}`}</span>${x.target ? `<span class="pbar sm"><i style="width:${Math.min(100, Math.round(x.row / x.target * 100))}%"></i></span>` : ""}</span><span class="go" aria-hidden="true">›</span></button></li>`;
-      }).join("")}</ul>`;
-    }
-    html += syncLine();
+    const html = counterListHTML() + syncLine();
     box.innerHTML = html; barDetail();
     requestAnimationFrame(() => paintSess(box));
     return;
@@ -118,15 +106,16 @@ function renderCounter() {
   const reached = s.target && s.row >= s.target && !info.done;
   const kP = starKey("p", s.pid, s.craft);
   const delC = isConfirming("del", s.id), resetC = isConfirming("reset", s.id);
-  let html = `<div class="ctr-head"><canvas data-ss="${s.id}" aria-hidden="true"></canvas><div><h2 id="h-counter">${p ? p.name : ""}</h2><span>${pr ? pr.name + " · " : ""}${craftName(s.craft)}</span></div>${starBtn(kP, p ? p.name : "", true)}</div>
+  let html = `<div class="ctr-head"><div><h2 id="h-counter">${pr ? pr.name : p ? p.name : ""}</h2><span>${pr && p && pr.name !== p.name ? p.name + ", " : ""}${craftName(s.craft)}</span></div>${starBtn(kP, p ? p.name : "", true)}</div>
+    ${s.target && !info.done ? `<div class="ctr-now"><b>${s.row + 1}<small>단 뜰 차례</small></b><p><strong>${s.row} / ${s.target}단</strong>${Math.min(100, Math.round(s.row / s.target * 100))}% 떴어요</p><div class="knitbar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(s.row / s.target * 100))}%"></i></div></div>` : ""}
     ${progressHTML(s, rx, info)}`;
   if (info.done) {
     html += `<div class="ctr-card done" aria-live="polite"><span class="label">${s.row}단 완료</span><div class="big">완성!</div><p class="inst">도안의 마지막 단까지 다 떴어요. 마무리하고 실 끝을 정리해 주세요.</p></div>
       <div class="ctr-sub"><button type="button" data-row="-1">− 1단 되돌리기</button><button type="button" data-reset class="${resetC ? "warn" : ""}">${resetC ? "한 번 더 누르면 0단으로" : "처음부터 다시"}</button></div>`;
   } else {
     html += `<div class="ctr-card" aria-live="polite">
-        <span class="label">지금 뜰 단</span>
-        <div class="big">${s.row + 1}<small>단째</small></div>
+        <span class="label">${s.row + 1}단은 이렇게 떠요</span>
+        ${s.target ? "" : `<div class="big">${s.row + 1}<small>단째</small></div>`}
         <span class="phase">${info.phase}${reached ? " · 목표 단수를 다 떴어요!" : ""}</span>
         ${triLine(s)}
         ${instHTML(s, info)}
@@ -203,25 +192,25 @@ function renderForm() {
   $("cnt-out").textContent = form.count + "개";
 }
 
-const TABS = ["basket", "patterns", "projects", "counter", "guide"];
+const TABS = ["counter", "projects", "patterns", "mine", "basket"];
 function renderNav() {
   TABS.forEach(t => {
     $("v-" + t).hidden = state.tab !== t;
     const b = $("tab-" + t); if (state.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
   ["knit", "crochet"].forEach(k => $("craft-" + k).setAttribute("aria-pressed", String(state.craft === k)));
-  const { g } = currentGroup();
-  const bb = $("badge-basket"); bb.hidden = !state.yarns.length; bb.textContent = state.yarns.length;
-  const bp = $("badge-patterns"); const n = g ? analyse(g).ok.length : 0; bp.hidden = !n; bp.textContent = n;
+  $("v-guide").hidden = !(state.tab === "patterns" && state.pview === "guide");   // 기호 사전은 무늬 탭 안에 있어요
+  document.querySelector(".topbar").classList.toggle("no-craft", !["projects", "patterns"].includes(state.tab));   // 대바늘/코바늘은 고를 게 있는 화면에서만
   barDetail();
-  const bc = $("badge-counter"); bc.hidden = !state.sessions.length; bc.textContent = state.sessions.length;
+  const bc = $("badge-counter"); const n = nowItems().filter(x => !x.done).length; bc.hidden = !n; bc.textContent = n;
 }
 function render() {
   renderNav();
   if (state.tab === "basket") renderBasket();
-  if (state.tab === "patterns") renderPatterns();
+  if (state.tab === "patterns") { renderPatterns(); if (state.pview === "guide") renderGuide(); }
+  if (state.tab === "mine") renderMine();
   if (state.tab === "projects") renderProjects();
   if (state.tab === "counter") renderCounter();
-  if (state.tab === "guide") renderGuide();
   if (!$("sheet-pat").hidden) renderDetail();
+  if (!$("sheet-proj").hidden) renderProj();
 }

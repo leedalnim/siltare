@@ -7,8 +7,8 @@ const EXAMPLE = [
   { id: "e3", weight: "mid", grams: 15, color: "mustard", texture: "smooth", label: "탁구공 ×1" },
   { id: "e4", weight: "thin", grams: 60, color: "ivory", texture: "smooth", label: "귤 ×2" }
 ];
-let state = { craft: "knit", tab: "patterns", yarns: EXAMPLE.slice(), example: true, doubled: false, group: null, detail: null, pv: null, main: {}, openProj: new Set(),
-  stars: {}, sessions: [], myProj: [], sess: null, mode: "rec", cat: "all", wake: false, updatedAt: 0, openMaybe: false };
+let state = { craft: "knit", tab: "projects", yarns: EXAMPLE.slice(), example: true, doubled: false, group: null, detail: null, pv: null, main: {},
+  stars: {}, sessions: [], myProj: [], sess: null, mode: "rec", cat: "all", pview: "list", pcat: "all", mcat: "all", onlyCan: false, projId: null, projPat: null, wake: false, updatedAt: 0, openMaybe: false };
 const form = { weight: "mid", size: "fist", count: 1, color: "unknown", texture: "smooth" };
 
 try {
@@ -16,11 +16,15 @@ try {
   if (saved && Array.isArray(saved.yarns)) {
     state.craft = saved.craft === "crochet" ? "crochet" : "knit";
     state.yarns = saved.yarns; state.example = !!saved.example; state.doubled = false;
-    if (["basket", "patterns", "projects", "counter", "guide"].includes(saved.tab)) state.tab = saved.tab;
+    if (["basket", "patterns", "projects", "counter", "mine"].includes(saved.tab)) state.tab = saved.tab;
     state.stars = saved.stars && typeof saved.stars === "object" ? saved.stars : {};
     state.sessions = Array.isArray(saved.sessions) ? saved.sessions : [];
     state.myProj = Array.isArray(saved.myProj) ? saved.myProj : [];
     state.sess = saved.sess || null; state.mode = ["all", "mine", "star"].includes(saved.mode) ? saved.mode : "rec"; state.cat = saved.cat || "all";
+    state.pview = saved.pview === "guide" ? "guide" : "list"; state.pcat = saved.pcat || "all"; state.mcat = saved.mcat || "all"; state.onlyCan = !!saved.onlyCan;
+    // 예전 메뉴에서 저장된 자리 옮기기: 기호 사전 → 무늬 안, 무늬의 '내 도안' → 내 도안 탭
+    if (saved.tab === "guide") { state.tab = "patterns"; state.pview = "guide"; }
+    if (!saved.pview && saved.tab === "patterns" && saved.mode === "mine") state.tab = "mine";
     state.wake = !!saved.wake; state.updatedAt = saved.updatedAt || 0;
   }
 } catch (e) {}
@@ -50,7 +54,7 @@ if (state.example && state.yarns.some(y => /^e\d$/.test(y.id) && y.color === "pi
 // 처음 그대로인 예시 실인지 (고쳐 쓴 예시 실은 내 실로 봐요)
 const isPristineExample = y => EXAMPLE.some(e => e.id === y.id && e.weight === y.weight && e.grams === y.grams && e.color === y.color && e.texture === y.texture);
 function saveLocal() {
-  try { localStorage.setItem(STORE, JSON.stringify({ craft: state.craft, tab: state.tab, sess: state.sess, mode: state.mode, cat: state.cat, wake: state.wake,
+  try { localStorage.setItem(STORE, JSON.stringify({ craft: state.craft, tab: state.tab, sess: state.sess, mode: state.mode, cat: state.cat, pview: state.pview, pcat: state.pcat, mcat: state.mcat, onlyCan: state.onlyCan, wake: state.wake,
     yarns: state.yarns, example: state.example, doubled: state.doubled, stars: state.stars, sessions: state.sessions, myProj: state.myProj, updatedAt: state.updatedAt })); } catch (e) {}
 }
 // synced data changed: stamp, keep locally, send to the account store

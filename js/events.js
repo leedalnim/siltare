@@ -9,11 +9,10 @@ document.addEventListener("click", e => {
   if (d.star) {
     if (state.stars[d.star]) delete state.stars[d.star]; else state.stars[d.star] = Date.now();
     const on = !!state.stars[d.star];
-    save(); render(); toast(on ? "즐겨찾기에 넣었어요. ★ 즐겨찾기에서 모아 볼 수 있어요" : "즐겨찾기에서 뺐어요"); return;
+    save(); render(); toast(on ? "즐겨찾기에 넣었어요. 내 도안에서 모아 볼 수 있어요" : "즐겨찾기에서 뺐어요"); return;
   }
   if (d.cv) { ctrUI.view = d.cv; renderCounter(); return; }
-  if (d.mode) { state.mode = d.mode; saveLocal(); renderPatterns(); return; }
-  if (d.cat) { state.cat = d.cat; saveLocal(); renderProjects(); return; }
+  if (d.cat) { state.cat = d.cat; saveLocal(); keepChips("v-projects", renderProjects); return; }
   if ("openAdd" in d) { state.editId = null; $("add-h").textContent = "실 담기"; $("add-btn").textContent = "바구니에 담기"; $("gram-input").value = ""; renderForm(); openSheet("sheet-add"); return; }
   if (d.edit) {
     const y = state.yarns.find(v => v.id === d.edit); if (!y) return;
@@ -21,8 +20,7 @@ document.addEventListener("click", e => {
     $("add-h").textContent = "실 수정"; $("add-btn").textContent = "저장"; renderForm(); $("gram-input").value = y.grams;
     openSheet("sheet-add"); return;
   }
-  if (d.p) { state.detail = d.p; state.pv = d.pv || null; $("sheet-pat").hidden = false; renderDetail(); openSheet("sheet-pat"); $("sheet-pat").querySelector(".sheet-panel").scrollTop = 0; return; }
-  if (d.tp) { if (state.openProj.has(d.tp)) state.openProj.delete(d.tp); else state.openProj.add(d.tp); renderProjects(); const f = document.querySelector(`.fold[data-tp="${d.tp}"]`); if (f) f.focus({ preventScroll: true }); return; }
+  if (d.p) { fitGroup(d.p); $("sheet-proj").hidden = true; state.detail = d.p; state.pv = d.pv || null; $("sheet-pat").hidden = false; renderDetail(); openSheet("sheet-pat"); $("sheet-pat").querySelector(".sheet-panel").scrollTop = 0; return; }
   if ("start" in d) {
     const p = PATTERNS[state.craft].find(x => x.id === state.detail); if (!p) return;
     const g = currentGroup().g || PH, r = evalPattern(p, g);
@@ -39,7 +37,7 @@ document.addEventListener("click", e => {
   if (d.suDelproj) { const su = state.setup, m = state.myProj.find(q => q.id === d.suDelproj); if (!su || !m) return;
     if (!confirm(`'${m.name}'을(를) 내 작품 목록에서 지울까요? 이미 만든 카운터는 그대로예요.`)) return;
     state.myProj = state.myProj.filter(q => q.id !== m.id); if (su.proj === m.id) su.proj = null; save(); renderSetup(); toast("내 작품에서 지웠어요"); return; }
-  if (d.sess) { confirmState = null; state.sess = d.sess; state.tab = "counter"; saveLocal(); if (!$("sheet-pat").hidden) closeSheets(); render(); scroller().scrollTo(0, 0); return; }
+  if (d.sess) { confirmState = null; state.sess = d.sess; state.tab = "counter"; saveLocal(); if (anySheetOpen()) closeSheets(); render(); scroller().scrollTo(0, 0); return; }
   if ("sessBack" in d) { confirmState = null; state.sess = null; saveLocal(); renderCounter(); scroller().scrollTo(0, 0); return; }
   if (d.sessDel) {
     if (!confirmed("del", d.sessDel)) return;
