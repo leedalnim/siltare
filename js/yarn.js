@@ -41,7 +41,7 @@ function yarnTint(id, C) {
       const n = ix ? Math.round(ix[j] / 20) : 0, a = g[j + 3];
       if (a < 200) { d[j] = 58; d[j + 1] = 34; d[j + 2] = 20; d[j + 3] = a; continue; }
       const p = pal[n] || (pal[n] = toArr(col(C, yLen[id] ? n + base : n))), v = g[j] / 172, k = Math.max(0, 1 - v) , hi = Math.max(0, g[j] - 140) * .3;   // 그늘은 갈색 쪽으로 천천히, 밝은 곳은 크림빛으로
-      d[j] = p[0] * Math.pow(v, .86) + k * 6 + hi; d[j + 1] = p[1] * Math.pow(v, .95) + hi * .94; d[j + 2] = p[2] * Math.pow(v, 1.03) + hi * .84; d[j + 3] = 255;
+      d[j] = p[0] * Math.pow(v, .92) + k * 5 + hi; d[j + 1] = p[1] * Math.pow(v, .98) + hi * .94; d[j + 2] = p[2] * Math.pow(v, 1.03) + hi * .84; d[j + 3] = 255;
     }
     x.putImageData(out, 0, (reps - 1 - q) * h);
   }

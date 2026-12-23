@@ -2,23 +2,23 @@
    따뜻한 울 색: 종이빛 바탕 · 오트밀 머리 · 코코아색은 누르는 것에만 · 세이지색은 진행 표시에만 */
 :root {
   --bg: #FFFCF7; --surface: #FFFCF7; --surface-2: #F5EDE1; --ink: #33251D; --muted: #75655A; --line: #E8DCCB;
-  --accent: #5B4033; --accent-ink: #FFFFFF; --accent-soft: #F0E6DA; --accent-deep: #3F2B21;
-  --head: #E9DFD1; --head-ink: #4A3022; --sun: #94A284; --knit: #8A9A78;
-  --raised: #FFFFFF; --raised-sh: 0 1px 2px rgba(74, 48, 34, .18); --card-sh: none; --yarn: #5B4033;
-  --pill-bg: #EFE4D5; --badge-bg: #5B4033; --badge-ink: #FFFFFF; --ok: #55702F; --tight: #7A6030; --risk: #96434C; --sunken: #F5EDE1;
+  --accent: #5E4A3C; --accent-ink: #FFFFFF; --accent-soft: #F0E6DA; --accent-deep: #3E3026;
+  --head: #E9DFD1; --head-ink: #4A392D; --sun: #94A284; --knit: #8A9A78;
+  --raised: #FFFFFF; --raised-sh: 0 1px 2px rgba(74, 48, 34, .18); --card-sh: none; --yarn: #5E4A3C;
+  --pill-bg: #EFE4D5; --badge-bg: #5E4A3C; --badge-ink: #FFFFFF; --ok: #55702F; --tight: #7A6030; --risk: #96434C; --sunken: #F5EDE1;
   --overlay: rgba(255, 252, 247, .92); --overlay-ink: #7A4A35; --scrim: rgba(51, 37, 29, .5); --toast-bg: #33251D; --toast-ink: #FFF8EE; --toast-link: #E6D3B8; --chart-bg: #FFFFFF; --radius: 12px;
 }
 :root[data-theme="dark"] {
   --bg: #211915; --surface: #211915; --surface-2: #33281F; --ink: #F5EADC; --muted: #BBA999; --line: #46382E;
   --accent: #D9BFA6; --accent-ink: #2A1710; --accent-soft: #43352B; --accent-deep: #F6E8D8; --head: #3A2C24; --head-ink: #F3E3CE; --sun: #A9B797; --knit: #A9B797;
   --raised: #55443A; --raised-sh: none; --card-sh: none; --yarn: #D9BFA6; --pill-bg: #43352B; --badge-bg: #D9BFA6; --badge-ink: #2A1710; --ok: #AEC387; --tight: #D8C08E; --risk: #E0A3A6; --sunken: #1A1310;
-  --overlay: rgba(33, 25, 21, .8); --overlay-ink: #F3D9C6; --toast-bg: #F5EADC; --toast-ink: #33251D; --toast-link: #5B4033; --chart-bg: #FBF5EC;
+  --overlay: rgba(33, 25, 21, .8); --overlay-ink: #F3D9C6; --toast-bg: #F5EADC; --toast-ink: #33251D; --toast-link: #5E4A3C; --chart-bg: #FBF5EC;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #211915; --surface: #211915; --surface-2: #33281F; --ink: #F5EADC; --muted: #BBA999; --line: #46382E;
   --accent: #D9BFA6; --accent-ink: #2A1710; --accent-soft: #43352B; --accent-deep: #F6E8D8; --head: #3A2C24; --head-ink: #F3E3CE; --sun: #A9B797; --knit: #A9B797;
   --raised: #55443A; --raised-sh: none; --card-sh: none; --yarn: #D9BFA6; --pill-bg: #43352B; --badge-bg: #D9BFA6; --badge-ink: #2A1710; --ok: #AEC387; --tight: #D8C08E; --risk: #E0A3A6; --sunken: #1A1310;
-  --overlay: rgba(33, 25, 21, .8); --overlay-ink: #F3D9C6; --toast-bg: #F5EADC; --toast-ink: #33251D; --toast-link: #5B4033; --chart-bg: #FBF5EC;
+  --overlay: rgba(33, 25, 21, .8); --overlay-ink: #F3D9C6; --toast-bg: #F5EADC; --toast-ink: #33251D; --toast-link: #5E4A3C; --chart-bg: #FBF5EC;
 } }
 html { background: var(--head); } #root { background: var(--bg); }
 body { letter-spacing: -.015em; }
