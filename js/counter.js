@@ -107,7 +107,7 @@ function renderCounter() {
   const kP = starKey("p", s.pid, s.craft);
   const delC = isConfirming("del", s.id), resetC = isConfirming("reset", s.id);
   let html = `<div class="ctr-head"><div><h2 id="h-counter">${pr ? pr.name : p ? p.name : ""}</h2><span>${pr && p && pr.name !== p.name ? p.name + ", " : ""}${craftName(s.craft)}</span></div>${starBtn(kP, p ? p.name : "", true)}</div>
-    ${s.target && !info.done ? `<div class="ctr-now"><b>${s.row + 1}<small>단 뜰 차례</small></b><p><strong>${s.row} / ${s.target}단</strong>${Math.min(100, Math.round(s.row / s.target * 100))}% 떴어요</p><div class="knitbar" aria-hidden="true"><i style="width:${Math.min(100, Math.round(s.row / s.target * 100))}%"></i></div></div>` : ""}
+    ${s.target && !info.done ? `<div class="ctr-now"><b>${s.row + 1}<small>단 뜰 차례</small></b><p><strong>${s.row} / ${s.target}단</strong>${Math.min(100, Math.round(s.row / s.target * 100))}% 떴어요</p>${rowGrid(s.row, s.target)}</div>` : ""}
     ${progressHTML(s, rx, info)}`;
   if (info.done) {
     html += `<div class="ctr-card done" aria-live="polite"><span class="label">${s.row}단 완료</span><div class="big">완성!</div><p class="inst">도안의 마지막 단까지 다 떴어요. 마무리하고 실 끝을 정리해 주세요.</p></div>

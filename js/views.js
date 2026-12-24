@@ -136,12 +136,20 @@ function nowItems() {   // 단수 카운터 + 세고 있는 내 도안을 최근
   return [...ss, ...ps].sort((a, b) => b.at - a.at);
 }
 const rowText = x => x.done ? "다 떴어요!" : x.target ? `${x.target}단 중 ${x.row}단까지 떴어요` : x.row ? `${x.row}단까지 떴어요` : "아직 시작 전이에요";
+// ----- 단 칸: 한 단 뜰 때마다 한 칸씩 차요 (단이 많으면 한 칸에 여러 단을 묶어요) -----
+const DOODLE = ['<path d="M12 19C5 14 4 9 7.5 7.5 10 6.5 12 9 12 10 12.5 8 15 6 17.5 8 20 11 17 15 12 19"/>', '<path d="M12 4l2 6 6 .5-5 3.5 2 6-5-4-5 4 1.5-6-5-3.5 6-.5z"/>', '<circle cx="12" cy="12" r="7.5"/><path d="M9.5 10v1M14.5 10v1M9 14c2 2 4 2 6 0"/>', '<path d="M12 12c1-2 4 0 2.5 2.500S8 16 8 12s5-7 9-4 3 9 0 11"/>', '<path d="M5 17c-3-3 0-6 2-5 0-4 6-6 8-2 4-1 6 4 3 7z"/>', '<path d="M3 14l3-4 3 4 3-4 3 4 3-4 3 4"/>', '<path d="M6 10L5 4l5 3h4l5-3-1 6c2 5-1 10-6 10S4 15 6 10zM9.5 12v1M14.5 12v1M11 16l1 .8 1-.8"/>'].map(d => `<svg viewBox="0 0 24 24">${d}</svg>`);
+function rowGrid(row, target, wide) {
+  const per = [1, 2, 5, 10, 20, 50].find(n => target / n <= 96) || Math.ceil(target / 96), n = Math.ceil(target / per), full = row >= target ? n : Math.floor(row / per);
+  const cells = Array.from({ length: n }, (_, i) => `<i class="${i < full ? "t" + "01023012"[(i * 5 + (i >> 3)) % 8] : i === full ? "c" : ""}">${i < full && i * 7 % 5 < 2 ? DOODLE[(i * 3 + (i >> 2)) % 7] : ""}</i>`).join("");
+  return `<div class="rg" style="--n:${n <= 40 ? 10 : wide ? 12 : 16}" aria-hidden="true">${cells}</div>${per > 1 ? `<small class="rg-note">한 칸이 ${per}단이에요</small>` : ""}`;
+}
+const HELLO = `<div class="hello"><svg width="92" height="62" viewBox="0 0 92 62" aria-hidden="true"><path d="M10 58c0-9 1-17 5-23l-2-14 10 7c4-1 9-1 13 0l9-7-1 14c4 6 6 14 6 23"/><path d="M23 38v3M36 38v3M28 45l2 2 2-2M30 47c0 3-4 3-5 1M30 47c0 3 4 3 5 1M8 42l8 1M8 48l8-1M52 41l-8 2M52 47l-8-1"/><path d="M3 58c14 1 34-1 55 0M57 52c4-9 9-2 6 2s-7 0-4-5 12-10 14-3-4 11-8 8M80 12l2 5 5 1-4 3 1 5-4-3-5 3 2-5-4-3 5-1z"/></svg><p>오늘도 한 단,<br>천천히 떠요</p></div>`;
 function counterListHTML() {
   const [a, ...rest] = nowItems();
-  let html = `<div class="view-hd"><h2 id="h-counter">뜨는 중</h2>${a ? `<button type="button" class="primary" data-new-sess>+ 새로 뜨기</button>` : ""}</div>`;
+  let html = `<div class="view-hd"><h2 id="h-counter">뜨는 중</h2>${a ? `<button type="button" class="primary" data-new-sess>+ 새로 뜨기</button>` : ""}</div>${HELLO}`;
   if (!a) return html + `<div class="empty">지금 뜨는 작품이 없어요. 하나 고르면 몇 단까지 떴는지 여기서 세어 드려요.<button type="button" class="primary" data-new-sess>+ 새로 뜨기</button></div>`;
   html += `<div class="now"><button type="button" class="now-pic${a.dot ? " dot" : ""}" ${a.attr} aria-label="${a.name} 열기">${a.pic}</button><div><div><b>${a.name}</b><span>${rowText(a)}</span></div>
-    ${a.target ? `<div class="nbar"><i style="width:${Math.min(100, Math.round(a.row / a.target * 100))}%"></i></div>` : ""}<button type="button" class="now-go" ${a.attr}>${a.done ? "열어 보기" : a.row ? `${a.row + 1}단부터 이어서 뜨기` : "1단부터 뜨기"}</button></div></div>`;
+    ${a.target ? `${rowGrid(a.row, a.target, true)}` : ""}<button type="button" class="now-go" ${a.attr}>${a.done ? "열어 보기" : a.row ? `${a.row + 1}단부터 이어서 뜨기` : "1단부터 뜨기"}</button></div></div>`;
   if (rest.length) html += `<h3 class="sub-t">다른 작품</h3><ul class="rows">${rest.map(x => `<li><button type="button" class="row" ${x.attr}><span class="pic${x.dot ? " dot" : ""}">${x.pic}</span><span class="tx"><b>${x.name}</b><span>${x.done ? "다 떴어요!" : x.target ? `${x.target}단 중 ${x.row}단` : `${x.row}단`}${x.sub ? `, ${x.sub}` : ""}</span></span><em>${x.done ? "" : "이어서"}</em></button></li>`).join("")}</ul>`;
   return html;
 }
