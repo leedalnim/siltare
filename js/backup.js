@@ -42,10 +42,9 @@ document.addEventListener("change", e => {
   if (e.target.id !== "bk-file" || !e.target.files[0]) return;
   const f = e.target.files[0]; e.target.value = ""; f.text().then(bkRestore);
 });
-const backupHTML = () => `<details class="backup"><summary>백업 · 옮기기</summary>
-  <p class="hint">실, 단수 카운터, 내 도안이 모두 들어가요. 홈 화면 앱을 지우거나 다른 기기·사파리로 옮기기 전에 꼭 백업해 두세요. (아이폰은 홈 화면 앱을 지우면 저장 내용도 함께 지워요)</p>
-  <div class="bk-row"><button type="button" class="ghost-btn" data-bk="save">파일로 저장</button><button type="button" class="ghost-btn" data-bk="copy">복사하기</button></div>
-  <div class="bk-row"><label class="ghost-btn bk-file">파일 불러오기<input type="file" id="bk-file" accept=".json,application/json,text/plain"></label><button type="button" class="ghost-btn" data-bk="paste">붙여넣기</button></div>
-</details>`;
+const backupHTML = () => `<div class="set-row"><span><b>저장하기</b><small>실, 단수, 내 도안이 모두 들어가요</small></span><button type="button" class="ghost-btn" data-bk="save">파일로 저장</button></div>
+  <div class="set-row"><b>불러오기</b><label class="ghost-btn bk-file">파일 고르기<input type="file" id="bk-file" accept=".json,application/json,text/plain"></label></div>
+  <details class="fd tiny" data-fold="bk"${folds.bk ? " open" : ""}><summary><span>파일 없이 옮기기</span></summary><div class="bk-row"><button type="button" class="ghost-btn" data-bk="copy">복사하기</button><button type="button" class="ghost-btn" data-bk="paste">붙여넣기</button></div></details>
+  <p class="set-note">아이폰은 홈 화면 앱을 지우면 저장 내용도 함께 지워져요. 지우거나 폰을 바꾸기 전에 꼭 저장해 두세요.</p>`;
 // 브라우저가 저장 공간이 모자랄 때 이 앱 내용을 먼저 지우지 않게 부탁해 둬요
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist(); }); } catch (e) {}

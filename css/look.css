@@ -28,12 +28,11 @@ body { letter-spacing: -.015em; }
 
 .topbar { background: var(--head); padding-bottom: 12px; }
 .bar-row { padding-top: 12px; }
-.brand { color: var(--head-ink); font-family: "Nanum Pen Script", var(--font-body); font-weight: 400; font-size: 35px; line-height: 1; letter-spacing: 0; }
+.brand { color: var(--head-ink); font-family: "Hahmlet", "Nanum Myeongjo", serif; font-size: 25px; }
 .topbar .seg { background: color-mix(in srgb, var(--head-ink) 11%, transparent); }
 .topbar .seg button:not([aria-pressed="true"]) { color: var(--head-ink); }
 .topbar .seg button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: none; }
 .topbar.no-craft .seg { visibility: hidden; width: 0; padding-inline: 0; overflow: hidden; }
-.theme-btn { background: transparent; color: var(--head-ink); }
 .bar-btn { background: transparent; color: var(--head-ink); padding-left: 0; font-size: 16px; } .bar-btn.del { color: var(--head-ink); border: 0; box-shadow: none; }
 
 /* 공통 */
@@ -162,3 +161,13 @@ button.row .tx span { color: color-mix(in srgb, var(--ink) 78%, transparent); }
 .fd-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 2px 16px 16px; } .fd-in .stitch { padding: 0; border: 0; background: none; } .fd-in .st-hd .label { display: none; } .fd-in .ghost-btn, .fd-in .ctr-sub button { background: var(--card); }
 .fd-in .cchip, .fd-in .seg2 button:not([aria-pressed="true"]) { background: var(--card); } .fd-in .canlist { border: 0; } .fd-in .more-fold > summary { background: var(--card); }
 .fd.tiny { background: none; } .fd.tiny > summary { min-height: 40px; padding: 6px 2px; justify-content: flex-start; gap: 8px; font-size: 14px; color: var(--muted); } .fd.tiny > summary::after { width: 6px; height: 6px; } .fd.tiny > p { margin: 0 0 8px; }
+
+/* 설정 */
+.set-g { display: grid; gap: 8px; margin-bottom: 8px; } .set-g h3 { margin: 0 0 0 2px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.set-card { padding: 0 16px; border-radius: 16px; background: var(--card); } .set-card > * + * { border-top: 1px solid var(--line); }
+.set-row, label.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 6px 0; box-sizing: border-box; border-radius: 0; background: none; } .set-row b { font-size: 15.5px; font-weight: 600; } .set-row small { display: block; font-size: 13.5px; color: var(--muted); }
+.set-row .sg { flex: none; width: 196px; } .set-row .sg button { padding: 7px 4px; font-size: 14px; } .set-card .ghost-btn { flex: none; border: 0; border-radius: 11px; padding: 10px 14px; background: var(--track); font-size: 14px; font-weight: 600; }
+.set-note { margin: 0; padding: 14px 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); } .set-card .bk-row { padding-bottom: 12px; }
+.yarns { list-style: none; margin: 0; padding: 0; } .yarns .yrow { grid-template-columns: 34px minmax(0, 1fr) auto auto; padding: 10px 0; border-radius: 0; background: none; } .yarns .yrow + .yrow { border-top: 1px solid var(--line); } .yarns .ydot { width: 34px; height: 34px; } .yarns .yrow em { font-size: 16px; }
+.set-card > .set-add { width: 100%; min-height: 54px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--accent); font-size: 15.5px; font-weight: 700; text-align: left; padding: 0; }
+.set-card > .fd { border-radius: 0; }

@@ -7,6 +7,11 @@ const b=await chromium.launch({executablePath:"/opt/pw-browsers/chromium"}); con
 const p=await (await b.newContext({viewport:{width:390,height:844},serviceWorkers:"block"})).newPage(); p.on("pageerror",e=>errs.push(e.message)); p.on("dialog",d=>d.accept());
 await p.goto("http://localhost:8840/"); await p.waitForTimeout(500);
 for (const t of ["counter","projects","patterns","mine","basket"]) { await p.click("#tab-"+t); await p.waitForTimeout(150); n++; }
+// 설정: 밝기 바꾸기, 실 삭제 없이 목록·백업 버튼이 있는지
+await p.click('[data-theme-set="dark"]'); if (await p.evaluate(()=>document.documentElement.dataset.theme!=="dark"||localStorage.getItem("siltare-theme")!=="dark")) errs.push("밝기가 안 바뀌어요"); await p.click('[data-theme-set="auto"]');
+if (await p.locator('#v-basket [data-bk]').count()!==3 || !await p.locator('#bk-file').count() || !await p.locator('#wake').count()) errs.push("설정 항목이 빠졌어요");
+// 화면 안 꺼지게: 설정에서 켜고 카운터에 다시 들어가면 풀린 잠금을 다시 걸어요
+if (await p.evaluate(async()=>{ let n=0; const real=Object.getOwnPropertyDescriptor(Navigator.prototype,"wakeLock"); Object.defineProperty(navigator,"wakeLock",{configurable:true,value:{request:async()=>{n++; return {released:false,release:async()=>{}};}}}); const t=state.tab; state.tab="basket"; render(); document.getElementById("wake").click(); await 0; await new Promise(r=>setTimeout(r,50)); wakeLock.released=true; state.tab="counter"; render(); await new Promise(r=>setTimeout(r,50)); render(); await setWake(false); state.tab=t; render(); delete navigator.wakeLock; return n!==2; })) errs.push("화면 꺼짐 방지가 다시 안 걸려요");
 // 기호 사전, 작품 자세히(전부), 뜨기 시작까지
 await p.click("#tab-patterns"); await p.click('[data-pview="guide"]'); if (!await p.locator("#sym-grid .sym-tile").count()) errs.push("기호 사전이 비었어요"); await p.click('[data-pview="list"]');
 for (const craft of ["knit","crochet"]) { await p.evaluate(c=>{state.craft=c; state.tab="projects"; state.cat="all"; render();}, craft);

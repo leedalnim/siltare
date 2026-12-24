@@ -117,8 +117,8 @@ function dotYarnPick() {
     const hs = dotYarnColors(y).map(h => h.toUpperCase()), key = hs.join(","); if (seen.has(key)) return; seen.add(key);
     items.push({ v: y.id, label: yarnLabel(y), sw: yarnSw(y), on: hs.every(h => have.has(h)), sub: hs.every(h => have.has(h)) ? "이미 팔레트에 있어요" : "" });
   });
-  if (!items.length) { toast("바구니에 담긴 실이 없어요. '내 실'에서 먼저 담아 주세요"); return; }
-  if (items.length > 1) items.push({ v: "__all", label: "바구니 실 색 모두 넣기", cls: "all" });
+  if (!items.length) { toast("등록한 실이 없어요. '설정'에서 내 실을 먼저 등록해 주세요"); return; }
+  if (items.length > 1) items.push({ v: "__all", label: "내 실 색 모두 넣기", cls: "all" });
   pickShow("내 실 색 불러오기", items, v => {
     const ys = v === "__all" ? state.yarns : state.yarns.filter(y => y.id === v);
     const add = [...new Set(ys.flatMap(dotYarnColors).map(h => h.toUpperCase()))];
@@ -222,7 +222,7 @@ function dotOpenView(p) {
       <div class="seg2 knit-rep" role="group" aria-label="반복해서 보기">${[[1, 1], [2, 1], [3, 2], [4, 3]].map(([a, b]) => `<button type="button" data-dot-rep="${a}x${b}" aria-pressed="${rx === a && ry === b}">${a}×${b}</button>`).join("")}</div>
       <div class="seg knit-st" role="group" aria-label="코 모양"><button type="button" data-dot-st="knit" aria-pressed="${dotView.st !== "sc"}">대바늘 · 겉뜨기</button><button type="button" data-dot-st="sc" aria-pressed="${dotView.st === "sc"}">코바늘 · 짧은뜨기</button></div>
       <p class="my-hint">${rx === 1 && ry === 1 ? "아직 안 뜬 단은 흐리게 보여요. " : ""}반복을 고르면 무늬를 이어 붙인 모습을 볼 수 있어요.</p>
-      <div class="knit-map"><span class="label">실 색 · 내 바구니 실로 바꿔 보기</span>${p.pal.map((h, i) => `<label class="kmap bsel"><i style="background:${h}"></i><span class="ar">→</span><i style="background:${vpal[i]}"></i>
+      <div class="knit-map"><span class="label">실 색 · 내 실로 바꿔 보기</span>${p.pal.map((h, i) => `<label class="kmap bsel"><i style="background:${h}"></i><span class="ar">→</span><i style="background:${vpal[i]}"></i>
         <select data-knit-map="${i}" aria-label="${i + 1}번 색을 뜰 실"><option value="" data-sw="background:${h}">원래 색</option>${state.yarns.map(y => `<option value="${y.id}" data-sw="${yarnSw(y)}"${ymap[i] === y.id ? " selected" : ""}>${esc(yarnLabel(y))}</option>`).join("")}</select></label>`).join("")}
         ${Object.values(ymap).some(Boolean) ? `<button type="button" class="ghost-btn" data-knit-reset>원래 색으로</button>` : ""}</div>`
     : `<div class="dot-wrap view"><canvas id="dot-vcv" aria-label="${dotChartName(p.kind)} ${p.w}코 × ${p.h}단"></canvas></div>

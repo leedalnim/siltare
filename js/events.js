@@ -13,7 +13,7 @@ document.addEventListener("click", e => {
   }
   if (d.cv) { ctrUI.view = d.cv; renderCounter(); return; }
   if (d.cat) { state.cat = d.cat; saveLocal(); keepChips("v-projects", renderProjects); return; }
-  if ("openAdd" in d) { state.editId = null; $("add-more").open = false; $("add-h").textContent = "실 담기"; $("add-btn").textContent = "바구니에 담기"; $("gram-input").value = ""; renderForm(); openSheet("sheet-add"); return; }
+  if ("openAdd" in d) { state.editId = null; $("add-more").open = false; $("add-h").textContent = "실 등록하기"; $("add-btn").textContent = "등록하기"; $("gram-input").value = ""; renderForm(); openSheet("sheet-add"); return; }
   if (d.edit) {
     const y = state.yarns.find(v => v.id === d.edit); if (!y) return;
     state.editId = y.id; form.weight = y.weight; form.texture = y.texture; form.color = y.color || "unknown"; form.count = 1;

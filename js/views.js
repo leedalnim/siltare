@@ -4,20 +4,24 @@ const chips = (attr, on, list, label) => `<div class="chiprow cats" role="group"
 
 // ----- 내 실 -----
 const ICON_EDIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>`;
+// 설정: 내 실 등록 · 화면 · 백업
 function renderBasket() {
-  const ys = state.yarns;
-  let html = `<div class="view-hd"><h2 id="h-basket">내 실</h2><button type="button" class="primary" data-open-add>+ 실 담기</button></div>`;
-  if (!ys.length) html += `<div class="empty">담은 실이 없어요. 남은 실을 하나씩 담으면 뜰 수 있는 작품을 찾아 드려요.</div>`;
-  else {
-    html += `<ul class="rows">${ys.map(y => {
-      const c = cinfo(y.color), nm = `${c.hex ? c.name + " " : ""}${WEIGHTS[y.weight].name}`;
-      return `<li class="yrow"><i class="ydot ${c.hex ? "" : "unknown-sw"}" style="${swStyle(y.color)}"></i>
+  const ys = state.yarns, row = y => {
+    const c = cinfo(y.color), nm = `${c.hex ? c.name + " " : ""}${WEIGHTS[y.weight].name}`;
+    return `<li class="yrow"><i class="ydot ${c.hex ? "" : "unknown-sw"}" style="${swStyle(y.color)}"></i>
         <div><b>${c.hex ? c.name : "색 모름"}</b><span>${WEIGHTS[y.weight].name}, ${esc(y.label)}${y.texture === "fluffy" ? ", 보송" : ""}</span></div><em>${y.grams}g</em>
-        <span class="acts"><button type="button" class="edit" data-edit="${esc(y.id)}" aria-label="${nm} 수정">${ICON_EDIT}</button><button type="button" class="del" data-del="${esc(y.id)}" aria-label="${nm} 삭제">${BAR_ICON.del}</button></span></li>`; }).join("")}</ul>`;
-    const n = projList().filter(r => PJ_CAN.includes(r.st)).length;
-    if (n) html += `<button type="button" class="band-btn" data-can-knit><span>이 실로 뜰 수 있는 ${craftName()} 작품 ${n}개 보기</span><span aria-hidden="true">›</span></button>`;
-  }
-  $("v-basket").innerHTML = html + backupHTML();
+        <span class="acts"><button type="button" class="edit" data-edit="${esc(y.id)}" aria-label="${nm} 수정">${ICON_EDIT}</button><button type="button" class="del" data-del="${esc(y.id)}" aria-label="${nm} 삭제">${BAR_ICON.del}</button></span></li>`; };
+  const n = ys.length ? projList().filter(r => PJ_CAN.includes(r.st)).length : 0, first = ys.length > 6 ? ys.slice(0, 5) : ys, rest = ys.slice(first.length);
+  $("v-basket").innerHTML = `<div class="view-hd"><h2 id="h-basket">설정</h2></div>
+    <section class="set-g"><h3>내 실</h3><div class="set-card">
+      ${ys.length ? `<ul class="yarns">${first.map(row).join("")}</ul>${rest.length ? `<details class="fd tiny" data-fold="yarns"${folds.yarns ? " open" : ""}><summary><span>${rest.length}개 더 보기</span></summary><ul class="yarns">${rest.map(row).join("")}</ul></details>` : ""}`
+        : `<p class="set-note">집에 남은 실을 등록하면 그 실로 뜰 수 있는 작품을 찾아 드려요.</p>`}
+      <button type="button" class="set-add" data-open-add>+ 실 등록하기</button></div>
+      ${n ? `<button type="button" class="band-btn" data-can-knit><span>이 실로 뜰 수 있는 ${craftName()} 작품 ${n}개 보기</span><span aria-hidden="true">›</span></button>` : ""}</section>
+    <section class="set-g"><h3>화면</h3><div class="set-card">
+      <div class="set-row"><b>밝기</b><div class="sg" role="group" aria-label="화면 밝기">${Object.entries(THEME_NAME).map(([k, t]) => `<button type="button" data-theme-set="${k}" aria-pressed="${themePref() === k}">${t}</button>`).join("")}</div></div>
+      <label class="set-row can-sw"><b>뜨는 동안 화면 안 꺼지게</b><input type="checkbox" id="wake"${state.wake ? " checked" : ""}><i aria-hidden="true"></i></label></div></section>
+    <section class="set-g"><h3>백업</h3><div class="set-card">${backupHTML()}</div></section>`;
 }
 
 // ----- 작품 -----
@@ -52,7 +56,7 @@ function renderProjects() {
   const list = list0.filter(r => inCat(r, cat)).map((r, i) => [r, i]).sort((a, b) => pinRank(key(a[0]), act) - pinRank(key(b[0]), act) || !!b[0].pr.photo - !!a[0].pr.photo || rank[a[0].st] - rank[b[0].st] || a[1] - b[1]).map(x => x[0]);
   let html = `<div class="view-hd"><h2 id="h-projects">작품</h2></div>`;
   html += has ? `<label class="can-sw"><span>내 실로 뜰 수 있는 것만</span><input type="checkbox" id="only-can" role="switch"${state.onlyCan ? " checked" : ""}><i aria-hidden="true"></i></label>`
-    : `<button type="button" class="band-btn" data-open-add><span>실을 담으면 뜰 수 있는지 알려 드려요</span><span aria-hidden="true">+ 실 담기</span></button>`;
+    : `<button type="button" class="band-btn" data-open-add><span>내 실을 등록하면 뜰 수 있는지 알려 드려요</span><span aria-hidden="true">+ 등록</span></button>`;
   html += chips("cat", cat, cats, "작품 종류");
   html += list.length ? `<div class="g2">${list.map(r => `<div class="gcard"><button type="button" class="gmain" data-proj="${r.pr.id}">${pjPic(r)}<b>${r.pr.name}</b>${has || r.st === "other" && r.pats.length ? `<span class="${PJ_CAN.includes(r.st) ? "can " + r.st : ""}">${r.text}</span>` : ""}</button>${starBtn(key(r), r.pr.name)}${act.has(key(r)) ? `<span class="ing">뜨는 중</span>` : ""}</div>`).join("")}</div>`
     : `<div class="empty">지금 실로 뜰 수 있는 작품이 여기엔 없어요.<button type="button" class="primary" data-can-off>모든 작품 보기</button></div>`;

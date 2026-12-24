@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@800&family=Nanum+Pen+Script&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="css/base.css?v=202612240407">
 <link rel="stylesheet" href="css/basket.css?v=202612240407">
 <link rel="stylesheet" href="css/patterns.css?v=202612240407">
@@ -36,7 +36,7 @@
   <div class="bar-row">
     <h1 class="brand">남은 실 처방전</h1>
     <div class="bar-detail" id="bar-detail" hidden></div>
-    <div class="bar-end"><button type="button" class="theme-btn" id="theme-btn" data-theme-cycle aria-label="화면 밝기: 자동"></button>
+    <div class="bar-end">
     <div class="seg" role="group" aria-label="뜨개 방식">
       <button id="craft-knit" data-craft="knit" aria-pressed="true">대바늘</button>
       <button id="craft-crochet" data-craft="crochet" aria-pressed="false">코바늘</button>
@@ -76,8 +76,8 @@
       내 도안
     </button>
     <button class="tab" id="tab-basket" data-tab="basket">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M5.5 7.5c4 1 9 6 9.5 13M9 3.8c3 2.5 7.5 9.5 7.5 15.5M3.6 12.5c5-.5 10 2 13 7"/></svg>
-      내 실
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+      설정
     </button>
   </div>
 </nav>
@@ -95,7 +95,7 @@
   <div class="scrim" data-close></div>
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="add-h">
     <div class="grab" aria-hidden="true"></div>
-    <div class="sheet-hd"><h3 id="add-h">실 담기</h3><button class="close" type="button" data-close aria-label="닫기">×</button></div>
+    <div class="sheet-hd"><h3 id="add-h">실 등록하기</h3><button class="close" type="button" data-close aria-label="닫기">×</button></div>
     <form class="add" id="add-form" autocomplete="off">
       <div class="field">
         <span class="label">굵기</span>
@@ -132,7 +132,7 @@
         <div class="opts w2" id="opt-texture"></div>
       </div>
       </div></details>
-      <button class="primary" type="submit" id="add-btn">바구니에 담기</button>
+      <button class="primary" type="submit" id="add-btn">등록하기</button>
     </form>
   </div>
 </div>

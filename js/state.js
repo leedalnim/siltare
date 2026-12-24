@@ -84,7 +84,7 @@ function currentGroup() {
 }
 
 function evalPattern(p, g) {
-  if (g.ph) return { skip: "실을 담으면 이 무늬로 뜰 수 있는 양을 계산해요" };
+  if (g.ph) return { skip: "실을 등록하면 이 무늬로 뜰 수 있는 양을 계산해요" };
   if (!p.w.includes(g.use)) return { skip: (g.doubled ? "두 가닥 합사 굵기" : WEIGHTS[g.use].name) + "에는 잘 안 맞아요" };
   const ys = g.yarns.filter(y => p.tex.includes(y.texture));
   if (!ys.length) return { skip: "보송한 실은 무늬가 털에 묻혀요" };

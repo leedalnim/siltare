@@ -136,8 +136,7 @@ function renderCounter() {
       <div class="st-row"><button type="button" data-st="-1" aria-label="코 하나 빼기">−</button><output aria-live="polite">${s.st}<small>코</small></output><button type="button" data-st="1" aria-label="코 하나 더하기">+</button></div>
       <label class="toggle"><input type="checkbox" id="st-auto" ${s.stAuto ? "checked" : ""}> 다음 단으로 넘어가면 0으로 돌리기</label>
       <label class="toggle"><input type="checkbox" id="st-dock" ${stDockOn(s) ? "checked" : ""}> 아래 고정 막대에 같이 두기${stTarget(s) ? ` (이 단 목표 ${stTarget(s)}코)` : ""}</label></div>`;
-  const wake = `<label class="toggle"><input type="checkbox" id="wake" ${state.wake ? "checked" : ""}> 뜨는 동안 화면이 꺼지지 않게</label>`;
-  html += `<div class="folds">${fold("st:" + s.id, "코 세기", s.st ? `지금 ${s.st}코` : "", stitch, s.st > 0 && !stDockOn(s))}${fold("set:" + s.id, "설정", setLine(s), (s.target ? `<button type="button" class="ghost-btn" data-su-edit="${s.id}">크기·단수 바꾸기</button>` : "") + wake + more, resetC)}</div>`;
+  html += `<div class="folds">${fold("st:" + s.id, "코 세기", s.st ? `지금 ${s.st}코` : "", stitch, s.st > 0 && !stDockOn(s))}${fold("set:" + s.id, "이 작품 설정", setLine(s), (s.target ? `<button type="button" class="ghost-btn" data-su-edit="${s.id}">크기·단수 바꾸기</button>` : "") + more, resetC)}</div>`;
   html += syncLine();
   box.innerHTML = html; barDetail();
   requestAnimationFrame(() => { paintSess(box);
@@ -148,18 +147,20 @@ function renderCounter() {
       if (fs.scrollWidth > fs.clientWidth) fs.scrollLeft = !filetBack(s.row + 1) || filetUI.flip !== "off" ? fs.scrollWidth : 0; } });   // 크게 볼 땐 그 단을 시작하는 쪽으로 (뒤집어 보면 늘 오른쪽)
 }
 
-let wakeLock = null;
+let wakeLock = null, wakeAsk = false;
+// 설정에서 켜 두면 카운터를 열 때마다 다시 걸어요 (다른 앱에 다녀오면 브라우저가 풀어 버려요)
+const keepWake = () => { if (state.wake && state.tab === "counter" && !wakeAsk && (!wakeLock || wakeLock.released)) setWake(true); };
 async function setWake(on) {
-  state.wake = on; saveLocal();
+  state.wake = on; saveLocal(); wakeAsk = true;
   try {
     if (on && navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen");
     else if (on) throw new Error("x");
     else if (wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch (e) {
-    state.wake = false; saveLocal(); toast("이 화면에서는 꺼짐 방지를 쓸 수 없어요"); if (state.tab === "counter") renderCounter();
-  }
+    state.wake = false; saveLocal(); toast("이 화면에서는 꺼짐 방지를 쓸 수 없어요"); if (state.tab === "basket") renderBasket();
+  } finally { wakeAsk = false; }
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state.wake && state.tab === "counter") setWake(true); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") keepWake(); });
 
 const mixMode = () => form.color === "multi" || isMix(form.color);
 // 색 고르기: 평소엔 하나만, '여러 색' 칩을 켜면 2~4가지를 차례로 골라 섞인 실로 담아요
@@ -219,7 +220,7 @@ function render() {
   if (state.tab === "patterns") { renderPatterns(); if (state.pview === "guide") renderGuide(); }
   if (state.tab === "mine") renderMine();
   if (state.tab === "projects") renderProjects();
-  if (state.tab === "counter") renderCounter();
+  if (state.tab === "counter") { renderCounter(); keepWake(); }
   if (!$("sheet-pat").hidden) renderDetail();
   if (!$("sheet-proj").hidden) renderProj();
 }
