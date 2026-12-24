@@ -13,11 +13,11 @@ document.addEventListener("click", e => {
   }
   if (d.cv) { ctrUI.view = d.cv; renderCounter(); return; }
   if (d.cat) { state.cat = d.cat; saveLocal(); keepChips("v-projects", renderProjects); return; }
-  if ("openAdd" in d) { state.editId = null; $("add-h").textContent = "실 담기"; $("add-btn").textContent = "바구니에 담기"; $("gram-input").value = ""; renderForm(); openSheet("sheet-add"); return; }
+  if ("openAdd" in d) { state.editId = null; $("add-more").open = false; $("add-h").textContent = "실 담기"; $("add-btn").textContent = "바구니에 담기"; $("gram-input").value = ""; renderForm(); openSheet("sheet-add"); return; }
   if (d.edit) {
     const y = state.yarns.find(v => v.id === d.edit); if (!y) return;
     state.editId = y.id; form.weight = y.weight; form.texture = y.texture; form.color = y.color || "unknown"; form.count = 1;
-    $("add-h").textContent = "실 수정"; $("add-btn").textContent = "저장"; renderForm(); $("gram-input").value = y.grams;
+    $("add-more").open = true; $("add-h").textContent = "실 수정"; $("add-btn").textContent = "저장"; renderForm(); $("gram-input").value = y.grams;
     openSheet("sheet-add"); return;
   }
   if (d.p) { fitGroup(d.p); $("sheet-proj").hidden = true; state.detail = d.p; state.pv = d.pv || null; $("sheet-pat").hidden = false; renderDetail(); openSheet("sheet-pat"); $("sheet-pat").querySelector(".sheet-panel").scrollTop = 0; return; }

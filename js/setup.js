@@ -84,6 +84,7 @@ function renderSetup() {
     ${su.newProj ? `<div class="su-new"><input id="su-pname" class="my-in" type="text" maxlength="30" placeholder="예: 고양이 담요, 조카 목도리" autocomplete="off"><button type="button" class="primary" data-su-add>등록</button>
       <p class="hint">이름만 정하면 돼요. 크기는 아래 폭·길이에 적으면 이 작품에 같이 저장돼요.</p></div>` : ""}
     ${isMine ? `<button type="button" class="link danger su-delp" data-su-delproj="${su.proj}">이 작품 내 목록에서 지우기</button>` : ""}</div>`;
+  const top = h; h = "";
   if (b.rx.rr || su.mode === "round") h += `<div class="field"><span class="label">뜨는 방식</span><div class="seg2" role="group" aria-label="뜨는 방식">
     <button type="button" data-su-mode="flat" aria-pressed="${su.mode === "flat"}">왕복으로 (평면)</button><button type="button" data-su-mode="round" aria-pressed="${su.mode === "round"}">원통으로 (둘레)</button></div></div>`;
   const tri = isTri(su), t = su.tri;
@@ -105,8 +106,7 @@ function renderSetup() {
         <span class="arr" aria-hidden="true">→</span>
         <label class="su-f" for="su-r"><span class="label">목표</span><span class="inp"><input id="su-r" type="number" inputmode="numeric" min="1" max="5000" value="${su.r}"><em>단</em></span></label>
       </div>
-      <p class="hint">삼각형은 단마다 콧수가 바뀌어요. 카운터가 <b>이번 단에 늘릴지(줄일지)</b>와 <b>몇 코가 되는지</b> 단마다 알려 줘요. 무늬는 늘어난 코까지 이어서 떠요. 게이지(10cm에 ${su.g[0]}코 ${Math.round(su.g[1])}단)는 어림값이에요.</p>
-      <div class="su-sum" id="su-sum">${setupSummary()}</div>`;
+      <p class="hint">삼각형은 단마다 콧수가 바뀌어요. 카운터가 <b>이번 단에 늘릴지(줄일지)</b>와 <b>몇 코가 되는지</b> 단마다 알려 줘요. 무늬는 늘어난 코까지 이어서 떠요. 게이지(10cm에 ${su.g[0]}코 ${Math.round(su.g[1])}단)는 어림값이에요.</p>`;
   } else if (su.kind === "measured") {
     h += `<div class="su-grid">
         <label class="su-f" for="su-w"><span class="label">${su.mode === "round" ? "둘레" : "폭"}</span><span class="inp"><input id="su-w" type="number" inputmode="decimal" min="1" max="400" value="${Math.round(su.w)}"><em>cm</em></span></label>
@@ -116,15 +116,15 @@ function renderSetup() {
         <span class="arr" aria-hidden="true">→</span>
         <label class="su-f" for="su-r"><span class="label">목표</span><span class="inp"><input id="su-r" type="number" inputmode="numeric" min="1" max="5000" value="${su.r}"><em>단</em></span></label>
       </div>
-      <p class="hint">콧수는 이 무늬에 맞게 <b>${multText(su.mult, su.craft)}</b>로 맞췄어요${su.L > 1 ? `, 목표 단수는 무늬 한 번(${su.L}단)이 끝나는 단으로 맞췄어요` : ""}. 게이지(10cm에 ${su.g[0]}코 ${Math.round(su.g[1])}단)는 어림값이라 시험 조각을 떠 보고 숫자를 고쳐도 돼요.</p>
-      <div class="su-sum" id="su-sum">${setupSummary()}</div>`;
+      <p class="hint">콧수는 이 무늬에 맞게 <b>${multText(su.mult, su.craft)}</b>로 맞췄어요${su.L > 1 ? `, 목표 단수는 무늬 한 번(${su.L}단)이 끝나는 단으로 맞췄어요` : ""}. 게이지(10cm에 ${su.g[0]}코 ${Math.round(su.g[1])}단)는 어림값이라 시험 조각을 떠 보고 숫자를 고쳐도 돼요.</p>`;
   } else if (su.kind === "once") {
     h += `<div class="su-sum">이 도안은 순서대로 <b>${su.r}단</b>을 뜨면 완성돼요.</div>`;
   } else {
     h += `<label class="su-f one" for="su-r"><span class="label">몇 단까지 뜰까요</span><span class="inp"><input id="su-r" type="number" inputmode="numeric" min="1" max="500" value="${su.r}"><em>단</em></span></label>
       <p class="hint">${su.pid === "granny" ? "보통 6단이면 손바닥만 한 한 장이 돼요." : "단수만큼 블록이 대각선으로 늘어나요. 원하는 폭이 되면 줄이기 시작해요."}</p>`;
   }
-  h += `<button type="button" class="primary wide" data-su-go>${su.editId ? "바꾼 대로 저장" : "이렇게 뜨기 시작"}</button>`;
+  if (su.kind === "measured") h = `<div class="su-sum" id="su-sum">${setupSummary()}</div>` + fold("su:" + (su.editId || su.proj || "none"), "크기·콧수 바꾸기", "", h, !!su.editId || !su.proj || isMine);
+  h = top + h + `<button type="button" class="primary wide" data-su-go>${su.editId ? "바꾼 대로 저장" : "이렇게 뜨기 시작"}</button>`;
   $("su-body").innerHTML = h;
   requestAnimationFrame(() => { const C = (su.cols.length ? su.cols : [{ hex: FALLBACK[0] }]).map(c => liftDark(c.hex)); $("su-body").querySelectorAll("canvas[data-sw]").forEach(cv => paintSwatch(cv, su.pid, C, false, su.craft)); });
 }

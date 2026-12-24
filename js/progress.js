@@ -28,11 +28,14 @@ function ctrRowsHTML(s, rx, info, kind) {
   }
   return recipeHTML(rx, s.cols, { noChart: true, hi });
 }
+// 설정 칸에 적는 한 줄: 80코 · 원통 · 목표 40단
+function setLine(s) {
+  const tri = triOk(s.tri) && s.n;
+  return s.target ? `${tri ? `${triName(s.tri)} · ${s.tri.dir === "inc" ? `${s.tri.n0}→${s.n}코` : `${s.n}→${s.tri.n0}코`}` : `${s.n ? `${s.n}코 · ` : ""}${s.mode === "round" ? "원통" : "왕복"}`} · 목표 ${s.target}단` : "";
+}
 function progressHTML(s, rx, info) {
   if (!s.target) return `<div class="prog prog-empty"><p>콧수와 목표 단수를 정하면 지금까지 뜬 편물이 그림으로 보여요.</p><button type="button" class="ghost-btn" data-su-edit="${s.id}">어떻게 뜰지 정하기</button></div>`;
   const pct = Math.min(100, Math.round(s.row / s.target * 100));
-  const tri = triOk(s.tri) && s.n;
-  const meta = `<div class="prog-meta"><span>${tri ? `${triName(s.tri)} · ${s.tri.dir === "inc" ? `${s.tri.n0}→${s.n}코` : `${s.n}→${s.tri.n0}코`}` : `${s.n ? `${s.n}코 · ` : ""}${s.mode === "round" ? "원통" : "왕복"}`} · 목표 ${s.target}단</span><button type="button" class="link" data-su-edit="${s.id}">뜨는 방법 바꾸기</button></div>`;
   const bar = `<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${s.target}" aria-valuenow="${Math.min(s.row, s.target)}" aria-label="진행률"><i style="width:${pct}%"></i></div>`;
   const { kind, list } = ctrViews(s, rx);
   const defView = s.pid === "cat" ? "chart" : FILETS[s.pid] ? (["dot", "img", "photo"].includes(filetUI.v) ? filetUI.v : "dot") : "pat";
@@ -54,7 +57,9 @@ function progressHTML(s, rx, info) {
     const all = [...(rx.setup || []), ...rx.rows];
     body = `<ol class="rowlist" aria-label="단 진행 상황">${all.map((r, i) => `<li class="${i < s.row ? "done" : i === s.row ? "now" : "todo"}"><span class="sn">${i < s.row ? "✓" : i + 1}</span><span class="st-t">${esc(r.t)}</span></li>`).join("")}</ol>`;
   } else body = `<div class="steps" aria-label="단 진행 상황">${Array.from({ length: Math.min(s.target, 60) }, (_, i) => `<span class="${i < s.row ? "done" : i === s.row ? "now" : "todo"}">${i + 1}</span>`).join("")}</div>`;
-  return `<div class="prog">${meta}${seg}${body}${stats}${bar}</div>`;
+  // 그림 설명은 '보는 법'에 모아 접어 둬요 (뒤집은 단 안내만 바로 보여요)
+  const caps = []; body = body.replace(/<p class="cc-cap">([^]*?)<\/p>/g, (m, t) => { caps.push(t); return ""; });
+  return `<div class="prog">${seg}${body}${caps.length ? `<details class="fd tiny" data-fold="cap"${folds.cap ? " open" : ""}><summary><span>보는 법</span></summary><p class="cc-cap">${caps.join("<br>")}</p></details>` : ""}${stats}${bar}</div>`;
 }
 // 무늬를 크게 확대한 창: 지금 단까지는 선명하게, 그 위(남은 단)는 흐리게
 function drawPatWindow(cv, s) {

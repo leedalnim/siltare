@@ -142,10 +142,10 @@ function dotRefRow(prId) {
 function dotRenderEditor() {
   const d = dotEd;
   $("dot-body").innerHTML = `<div class="dot-ed">${dotRefRow(d.fromPr)}
-    <div class="field"><span class="label">기법</span><div class="seg2 dot-kind" role="group" aria-label="기법">${Object.entries(DOT_KIND).map(([k, n]) => `<button type="button" data-dot-kind="${k}" aria-pressed="${d.kind === k}">${n}</button>`).join("")}</div>
+    ${fold("dot:" + (d.id || "new"), "기법·이름·크기", `${DOT_KIND[d.kind]} · ${d.w}×${d.h}칸`, `<div class="field"><span class="label">기법</span><div class="seg2 dot-kind" role="group" aria-label="기법">${Object.entries(DOT_KIND).map(([k, n]) => `<button type="button" data-dot-kind="${k}" aria-pressed="${d.kind === k}">${n}</button>`).join("")}</div>
       ${d.kind === "filet" ? `<p class="my-hint">방안뜨기: 채운 칸(✕)과 빈칸(바탕) 두 가지로 그려요. 레이스 단 같은 특수 칸은 아직 없어요.</p>` : ""}</div>
     <div class="field"><span class="label">이름</span><input id="dot-name" class="my-in" type="text" maxlength="40" placeholder="예: 고양이 얼굴" value="${esc(d.name)}"></div>
-    <div class="dot-size"><label>가로 <input id="dot-w" class="my-in" type="number" inputmode="numeric" min="4" max="80" value="${d.w}"> 코</label><span>×</span><label>세로 <input id="dot-h" class="my-in" type="number" inputmode="numeric" min="4" max="80" value="${d.h}"> 단</label><button type="button" class="ghost-btn" data-dot-resize>적용</button></div>
+    <div class="dot-size"><label>가로 <input id="dot-w" class="my-in" type="number" inputmode="numeric" min="4" max="80" value="${d.w}"> 코</label><span>×</span><label>세로 <input id="dot-h" class="my-in" type="number" inputmode="numeric" min="4" max="80" value="${d.h}"> 단</label><button type="button" class="ghost-btn" data-dot-resize>적용</button></div>`, !d.id)}
     <div class="dot-pal" role="group" aria-label="색">${d.pal.map((c, i) => `<button type="button" class="dot-sw" data-dot-c="${i}" style="background:${c}" aria-pressed="${d.cur === i && d.tool !== "erase"}" aria-label="${i === 0 ? "바탕색" : `${i + 1}번 색`}"><span style="color:${inkOn(c)}">${dotSym(d.kind, i)}</span>${i === 0 ? "<small>바탕</small>" : ""}</button>`).join("")}
       ${d.pal.length < 12 && d.kind !== "filet" ? `<label class="dot-sw dot-add" aria-label="색 추가">＋<input type="color" id="dot-addc" value="#7DA9D8"></label>` : ""}
 </div>
@@ -159,7 +159,7 @@ function dotRenderEditor() {
     <div class="knit-live${knitLiveOn() ? "" : " off"}"${d.kind === "filet" ? " hidden" : ""}><div class="kl-hd"><span class="label">떴을 때 모습 · 실시간</span><button type="button" class="link" data-knit-toggle>${knitLiveOn() ? "접기" : "펼치기"}</button></div>
       <div class="kl-box"${knitLiveOn() ? "" : " hidden"}><canvas id="dot-knit" aria-label="떴을 때 모습 미리보기"></canvas></div></div>
     <div class="dot-wrap${d.tool === "move" ? " move" : ""}"><canvas id="dot-cv" aria-label="${dotChartName(d.kind)} 그리기 판"></canvas></div>
-    <p class="my-hint">칸을 누르거나 끌어서 칠해요. 판이 화면보다 크면 ‘화면 이동’을 골라 밀어서 옮겨요. 지우개는 바탕색으로 칠하고, 채우기는 같은 색으로 이어진 칸을 한 번에 칠해요. 맨 아래 줄이 1단이에요.</p>
+    <details class="fd tiny" data-fold="dothelp"${folds.dothelp ? " open" : ""}><summary><span>그리는 법</span></summary><p class="my-hint">칸을 누르거나 끌어서 칠해요. 판이 화면보다 크면 ‘이동’을 골라 밀어서 옮겨요. 지우개는 바탕색으로 칠하고, 채우기는 같은 색으로 이어진 칸을 한 번에 칠해요. 맨 아래 줄이 1단이에요.</p></details>
     <button type="button" class="primary wide" data-dot-save>저장</button></div>`;
   requestAnimationFrame(() => { dotDraw.last = dotDraw($("dot-cv"), d, { sym: d.sym }); knitLive(); });
   dotDraft(true);

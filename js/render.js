@@ -118,21 +118,23 @@ function renderDetail() {
   const cchips = ckeys.length > 1 ? `<div class="field"><span class="label">${r.multi ? "메인 색 고르기 · 나머지 색은 배색으로 들어가요" : "어떤 색으로 뜰까요"}</span>
     <div class="cchips">${ckeys.map(k => `<button type="button" class="cchip" data-main="${esc(k)}" aria-pressed="${k === r.mainKey}"><i style="${isMix(k) ? swStyle(k) : `background:${hexFor(k)}`}"></i>${cinfo(k).name}<span class="x">${r.byColor[k]}g</span></button>`).join("")}</div></div>` : "";
   const z = sizeOf(p, g, r.have);
-  $("pat-body").innerHTML = `${stageHTML(p, sel, cols, rx)}${gbar}
-    ${cchips}
-    <div class="size-line">쓸 수 있는 실 <b>${r.have}g</b>으로 이 무늬를 <b>약 ${z.side}cm × ${z.side}cm</b>만큼 뜰 수 있어요. 폭 20cm로 뜨면 길이 약 ${z.len}cm예요.</div>
-    <div class="chips">${chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>
-    <p class="how">${p.how}</p>${srcBtn(p.src, p.name)}
+  const mainC = r.multi ? `${r.nColors}가지 색` : r.mainKey ? cinfo(r.mainKey).name : "";
+  $("pat-body").innerHTML = `${stageHTML(p, sel, cols, rx)}
+    <p class="how">${p.how}</p>
+    <div class="size-line">가진 실로 <b>약 ${z.side}cm × ${z.side}cm</b>만큼 뜰 수 있어요</div>
     ${startBtns}
-    <p class="sub-h">이 무늬로 뜰 수 있는 것</p>
-    ${(() => { const card = x => {
+    <div class="folds">
+    ${gbar || cchips ? fold("yarn", "실 바꿔 보기", [WEIGHTS[g.w] ? WEIGHTS[g.w].name : "", mainC].filter(Boolean).join(" · "), gbar + cchips) : ""}
+    ${fold("can", "이 무늬로 뜰 수 있는 작품", `${r.doable.length}개`, `${(() => { const card = x => {
       const nt = x.st === "ok" ? `약 ${r.have - x.need}g 남아요` : r.have >= x.need ? "거의 딱 맞아요" : `약 ${x.need - r.have}g 부족`;
       return `<li><b class="nm">${x.pr.name}</b><span class="g">${x.need}g · ${nt}</span><span class="st-pill ${x.st}">${stLabel[x.st]}</span></li>`; };
       const first = r.doable.slice(0, 4), rest = r.doable.slice(4);   // 처음엔 4개만, 나머지는 접어 둬요
       return `<ul class="canlist">${first.map(card).join("")}</ul>${rest.length ? `<details class="more-fold"><summary><span class="o">${rest.length}개 더 보기</span><span class="c">접기</span></summary><ul class="canlist">${rest.map(card).join("")}</ul></details>` : ""}`; })()}
-    ${r.later.length ? `<p class="more">실이 더 있으면: ${r.later.slice(0, 4).map(x => `${x.pr.name} ${x.need}g`).join(" · ")}</p>` : ""}
-    <details class="rx-fold detail-rx"><summary>도안 보기 · 코 잡기와 단별 설명</summary>${recipeHTML(rx, cols, { noChart: true })}</details>
-    <p class="note">소요량과 크기는 일반적인 굵기와 손땀으로 잡은 대략값이에요. 실이나 손땀에 따라 10~20% 차이가 날 수 있어요.</p>`;
+    ${r.later.length ? `<p class="more">실이 더 있으면: ${r.later.slice(0, 4).map(x => `${x.pr.name} ${x.need}g`).join(" · ")}</p>` : ""}`)}
+    ${fold("rx", "단별 뜨는 법", "코 잡기부터 마무리까지", recipeHTML(rx, cols, { noChart: true }))}
+    ${fold("info", "더 알아보기", "", `<div class="chips">${chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>${srcBtn(p.src, p.name)}
+    <p class="note">폭 20cm로 뜨면 길이 약 ${z.len}cm예요. 소요량과 크기는 일반적인 굵기와 손땀으로 잡은 대략값이라 10~20% 차이가 날 수 있어요.</p>`)}
+    </div>`;
   requestAnimationFrame(() => paintAll($("pat-body"), g));
 }
 

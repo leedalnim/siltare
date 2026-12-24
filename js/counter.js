@@ -51,18 +51,20 @@ function dockStHTML(s) {
     <button type="button" data-st="-1" aria-label="코 하나 빼기">−</button><button type="button" data-st="1" aria-label="코 하나 더하기">＋</button></div>`;
 }
 // 지금 단 설명: 필레는 칸 묶음으로, 나머지는 글로 쓰되 길면 세 줄까지만 보이고 눌러서 펼쳐요
+// 무늬 안의 순서("5단")는 위에 적힌 진짜 단수와 헷갈려서 숨기고, 이름이 있는 단("겉면 1단" 등)만 적어요
+const plainRow = t => /^\d+단$/.test(String(t).trim()), rowName = t => plainRow(t) ? "" : `<b>${esc(t)}</b>`;
 function instHTML(s, info) {
   if (typeof FILETS !== "undefined" && FILETS[s.pid]) {
     filetUse(s.pid);
     const k = s.row + 1, { dir, runs } = filetRowParts(k);
     return `<div class="inst fr-inst"><span class="fr-dir">${dir}</span><span class="fr-runs">${runs.map(([m, n]) => `<span class="fr-run m${m === "#" ? "f" : m === "." ? "e" : m === "v" ? "v" : m === " " ? "n" : "w"}"><i>${FILET_MARK[m]}</i>${n}</span>`).join("")}</span></div>`;
   }
-  return `<p class="inst clamp" data-clamp><b>${esc(info.row.t)}</b>${esc(info.row.d)}</p>`;
+  return `<p class="inst clamp" data-clamp>${rowName(info.row.t)}${esc(info.row.d)}</p>`;
 }
 // 다음 단: 한 줄만. 필레는 방향만 보여 줘요(칸 묶음은 '단별 읽기'에)
 function nextHTML(s, next) {
   if (typeof FILETS !== "undefined" && FILETS[s.pid]) return filetUse(s.pid) && `<p class="next">다음 단: ${s.row + 2}단 · ${filetRowParts(s.row + 2).dir}</p>`;
-  return `<p class="next one" data-clamp>다음 단: ${esc(next.row.t)} · ${esc(next.row.d)}</p>`;
+  return `<p class="next one" data-clamp>다음 단: ${plainRow(next.row.t) ? "" : esc(next.row.t) + " · "}${esc(next.row.d)}</p>`;
 }
 document.addEventListener("click", e => { const c = e.target.closest && e.target.closest("[data-clamp].more"); if (c) c.classList.toggle("open"); });
 // 단수 세기 탭에서 바로 새 카운터: ① 어떤 작품을 뜰까요 → ② 어떤 무늬로 뜰까요 → '어떻게 뜰까요' 설정 (실을 안 담아도 돼요)
@@ -108,27 +110,34 @@ function renderCounter() {
   const delC = isConfirming("del", s.id), resetC = isConfirming("reset", s.id);
   let html = `<div class="ctr-head"><div><h2 id="h-counter">${pr ? pr.name : p ? p.name : ""}</h2><span>${pr && p && pr.name !== p.name ? p.name + ", " : ""}${craftName(s.craft)}</span></div>${starBtn(kP, p ? p.name : "", true)}</div>
     ${s.target && !info.done ? `<div class="ctr-now"><b>${s.row + 1}<small>단 뜰 차례</small></b><p><strong>${s.row} / ${s.target}단</strong>${Math.min(100, Math.round(s.row / s.target * 100))}% 떴어요</p>${rowGrid(s.row, s.target)}</div>` : ""}
-    ${progressHTML(s, rx, info)}`;
+`;
+  // 도안을 보며 뜨는 작품은 도안이 먼저, 나머지는 '이번 단 뜨는 법'이 먼저예요
+  const pic = progressHTML(s, rx, info), chartFirst = FILETS[s.pid] || ["cat", "doily", "butterfly"].includes(s.pid);
+  let how = "", more = "";
   if (info.done) {
-    html += `<div class="ctr-card done" aria-live="polite"><span class="label">${s.row}단 완료</span><div class="big">완성!</div><p class="inst">도안의 마지막 단까지 다 떴어요. 마무리하고 실 끝을 정리해 주세요.</p></div>
+    how = `<div class="ctr-card done" aria-live="polite"><span class="label">${s.row}단 완료</span><div class="big">완성!</div><p class="inst">도안의 마지막 단까지 다 떴어요. 마무리하고 실 끝을 정리해 주세요.</p></div>
       <div class="ctr-sub"><button type="button" data-row="-1">− 1단 되돌리기</button><button type="button" data-reset class="${resetC ? "warn" : ""}">${resetC ? "한 번 더 누르면 0단으로" : "처음부터 다시"}</button></div>`;
   } else {
-    html += `<div class="ctr-card" aria-live="polite">
+    how = `<div class="ctr-card" aria-live="polite">
         <span class="label">${s.row + 1}단은 이렇게 떠요</span>
         ${s.target ? "" : `<div class="big">${s.row + 1}<small>단째</small></div>`}
-        <span class="phase">${info.phase}${reached ? " · 목표 단수를 다 떴어요!" : ""}</span>
+        <span class="phase">${/^\d+ \/ \d+단$/.test(info.phase) && s.target ? "" : info.phase}${reached ? " · 목표 단수를 다 떴어요!" : ""}</span>
         ${triLine(s)}
         ${instHTML(s, info)}
         ${next.done ? `<p class="next">이 단이 마지막이에요</p>` : nextHTML(s, next)}
-      </div>
-      <div class="ctr-dock">${stDockOn(s) ? dockStHTML(s) : ""}<button type="button" class="dock-undo" data-row="-1" aria-label="1단 되돌리기"${s.row ? "" : " disabled"}>−1</button><button type="button" class="done-btn" data-row="1">${s.row + 1}단 다 떴어요 <span aria-hidden="true">+1</span></button></div>
-      <div class="ctr-sub one"><button type="button" data-reset class="${resetC ? "warn" : ""}"${s.row ? "" : " disabled"}>${resetC ? "한 번 더 누르면 0단으로" : "처음부터"}</button></div>`;
+      </div>`;
   }
-  html += `<div class="stitch"><div class="st-hd"><span class="label">코 세기</span><span class="hint">한 단 안에서 몇 코 떴는지 세요</span></div>
+  html += chartFirst && !info.done ? pic + how : how + pic;
+  if (!info.done) {
+    html += `<div class="ctr-dock">${stDockOn(s) ? dockStHTML(s) : ""}<button type="button" class="dock-undo" data-row="-1" aria-label="1단 되돌리기"${s.row ? "" : " disabled"}>−1</button><button type="button" class="done-btn" data-row="1">${s.row + 1}단 다 떴어요 <span aria-hidden="true">+1</span></button></div>`;
+    more = `<div class="ctr-sub one"><button type="button" data-reset class="${resetC ? "warn" : ""}"${s.row ? "" : " disabled"}>${resetC ? "한 번 더 누르면 0단으로" : "처음부터 다시 세기"}</button></div>`;
+  }
+  const stitch = `<div class="stitch"><div class="st-hd"><span class="label">코 세기</span><span class="hint">한 단 안에서 몇 코 떴는지 세요</span></div>
       <div class="st-row"><button type="button" data-st="-1" aria-label="코 하나 빼기">−</button><output aria-live="polite">${s.st}<small>코</small></output><button type="button" data-st="1" aria-label="코 하나 더하기">+</button></div>
       <label class="toggle"><input type="checkbox" id="st-auto" ${s.stAuto ? "checked" : ""}> 다음 단으로 넘어가면 0으로 돌리기</label>
-      <label class="toggle"><input type="checkbox" id="st-dock" ${stDockOn(s) ? "checked" : ""}> 아래 고정 막대에 같이 두기${stTarget(s) ? ` (이 단 목표 ${stTarget(s)}코)` : ""}</label></div>
-    <label class="toggle"><input type="checkbox" id="wake" ${state.wake ? "checked" : ""}> 뜨는 동안 화면이 꺼지지 않게</label>`;
+      <label class="toggle"><input type="checkbox" id="st-dock" ${stDockOn(s) ? "checked" : ""}> 아래 고정 막대에 같이 두기${stTarget(s) ? ` (이 단 목표 ${stTarget(s)}코)` : ""}</label></div>`;
+  const wake = `<label class="toggle"><input type="checkbox" id="wake" ${state.wake ? "checked" : ""}> 뜨는 동안 화면이 꺼지지 않게</label>`;
+  html += `<div class="folds">${fold("st:" + s.id, "코 세기", s.st ? `지금 ${s.st}코` : "", stitch, s.st > 0 && !stDockOn(s))}${fold("set:" + s.id, "설정", setLine(s), (s.target ? `<button type="button" class="ghost-btn" data-su-edit="${s.id}">크기·단수 바꾸기</button>` : "") + wake + more, resetC)}</div>`;
   html += syncLine();
   box.innerHTML = html; barDetail();
   requestAnimationFrame(() => { paintSess(box);

@@ -109,7 +109,7 @@
         </details>
       </div>
       <div class="field">
-        <span class="label">남은 양 (한 뭉치 크기)</span>
+        <span class="label">남은 양</span>
         <div class="opts w5" id="opt-size"></div>
         <div class="row">
           <div class="stepper" aria-label="뭉치 개수">
@@ -117,20 +117,21 @@
             <output id="cnt-out">1개</output>
             <button type="button" id="cnt-plus" aria-label="한 개 더하기">+</button>
           </div>
-          <label class="gram">저울로 쟀다면 <input id="gram-input" type="number" step="any" inputmode="decimal" min="1" max="5000" placeholder="g"> g</label>
         </div>
-        <p class="hint gram-hint">뭉치로 고르면 대략값이에요. 저울로 잰 g이 더 정확해요.</p>
       </div>
+      <div class="field">
+        <span class="label">색 · <span id="color-name">선택 안 함</span></span>
+        <div class="swatches" id="opt-color"></div>
+        <p class="mix-hint" id="mix-hint" hidden></p>
+        <span class="hint">섞인 색 실은 무지개 칩을 누르고 색을 차례로 골라요.</span>
+      </div>
+      <details class="fd" id="add-more" data-fold="addmore"><summary><span><b>더 정확히 적기</b><small>저울 무게, 질감</small></span></summary><div class="fd-in">
+          <label class="gram">저울로 잰 무게 <input id="gram-input" type="number" step="any" inputmode="decimal" min="1" max="5000" placeholder="g"> g</label>
       <div class="field">
         <span class="label">질감</span>
         <div class="opts w2" id="opt-texture"></div>
       </div>
-      <div class="field">
-        <span class="label">색 (선택) · <span id="color-name">선택 안 함</span></span>
-        <div class="swatches" id="opt-color"></div>
-        <p class="mix-hint" id="mix-hint" hidden></p>
-        <span class="hint">여러 색이 섞인 실이면 무지개 칩을 누르고 색을 차례로 골라 주세요. 원하는 색이 없으면 <b>+ 직접 고르기</b>.</span>
-      </div>
+      </div></details>
       <button class="primary" type="submit" id="add-btn">바구니에 담기</button>
     </form>
   </div>
