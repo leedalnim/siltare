@@ -134,7 +134,7 @@ button.row em { font-style: normal; font-weight: 700; color: var(--accent); font
 .rg { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 4px; grid-column: 1 / -1; } .rg i { aspect-ratio: 1; display: grid; place-items: center; border-radius: 5px; background: var(--t); }
 .rg .t0 { background: var(--t0); } .rg .t1 { background: var(--t1); } .rg .t2 { background: var(--t2); } .rg .t3 { background: var(--t3); } .rg .c { background: var(--card); box-shadow: inset 0 0 0 2px var(--accent); }
 .rg svg { width: 80%; height: 80%; } .rg svg, .hello svg { fill: none; stroke: var(--pen); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .rg-note { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
-.hello { display: flex; align-items: center; gap: 14px; margin: -4px 0; } .hello svg { flex: none; } .hello p { margin: 0; font-family: "Nanum Pen Script", var(--font-body); font-size: 25px; line-height: 1.1; letter-spacing: 0; }
+.hello { display: flex; align-items: center; gap: 14px; margin: -4px 0; } .hello svg { flex: none; } .hello p { margin: 0; font-size: 16px; font-weight: 500; line-height: 1.45; }
 
 /* 카드와 고르는 막대 */
 .primary, .now-go, .ctr-dock .done-btn, .dock-undo { font-weight: 600; border-radius: 14px; }
