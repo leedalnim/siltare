@@ -70,7 +70,7 @@ document.addEventListener("click", e => { const c = e.target.closest && e.target
 // '새로 뜨기'(find.js)에서 작품을 고른 다음: 어떤 무늬로 뜰까요 → '어떻게 뜰까요' 설정 (실을 등록하지 않아도 돼요)
 function newSessPattern(craft, proj) {
   const pr = proj && PROJECTS[craft].find(x => x.id === proj);
-  const fit = (c) => PATTERNS[c].filter(p => !pr || pr.tags.some(t => p.suits.includes(t)));
+  const fit = (c) => pr ? pjFit(pr, c) : shownPats(PATTERNS[c].filter(p => PAT_CAT[c][p.id]));
   if (pr) { const ps = fit(craft); if (ps.length === 1) return openSetup({ pid: ps[0].id, craft, proj }); }
   const items = [], crafts = craft ? [craft] : [state.craft, state.craft === "knit" ? "crochet" : "knit"];
   crafts.forEach(c => { items.push({ grp: `${craftName(c)} 무늬` }); fit(c).forEach(p => items.push({ v: `${c}:${p.id}`, label: p.name, sub: p.en })); });

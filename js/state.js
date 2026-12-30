@@ -66,6 +66,11 @@ const sum = ys => ys.reduce((a, y) => a + y.grams, 0);
 const colorKey = y => (y.color && y.color !== "unknown") ? y.color : "u-" + y.id;
 
 // 작품 찾기: 기본 작품 + 내가 등록한 작품
+// 받은 사진이나 도안이 있는 작품·무늬만 목록에 보여요. 나머지(임의로 지어 넣은 것)는 지우지 않고 감춰만 둬서, 뜨던 것·즐겨찾기는 그대로 열려요
+const HIDE = { works: true, stitches: true };
+const isGiven = pr => !HIDE.works || !!(pr.photo || pr.orig || (pr.refs || []).length);
+const patShown = p => !HIDE.stitches || !!(p.src || p.photo) || ["cat", "filetwalk", "doily"].includes(p.id);   // cat·filetwalk·doily도 받은 도안
+const shownPats = list => { const s = list.filter(patShown); return s.length ? s : list; };   // 고를 게 하나도 안 남으면(대바늘) 전부 보여서 뜨기는 시작할 수 있게
 const projFind = (craft, id) => id ? (PROJECTS[craft].find(q => q.id === id) || state.myProj.find(q => q.id === id && q.craft === craft) || null) : null;
 const projDims = id => DIMS[id] || (() => { const m = state.myProj.find(q => q.id === id); return m ? [m.w, m.l, m.round ? 1 : 0] : [20, 20]; })();
 function groups() {

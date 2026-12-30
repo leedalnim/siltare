@@ -92,6 +92,7 @@ function renderDetail() {
   const r = evalPattern(p, g);
   $("pat-h").innerHTML = `${p.name}<small>${p.en}</small>`;
   $("pat-star-slot").innerHTML = starBtn(starKey("p", p.id), p.name, true);
+  const can = (r.doable || []).filter(x => isGiven(x.pr)), later = (r.later || []).filter(x => isGiven(x.pr));
   const cols = colsFor(p, r, g), rx = recipe(state.craft, p.id, cols);
   const gs = groups().filter(x => x.key === g.key || !evalPattern(p, x).skip), gbar = g.ph ? "" : groupBar(gs, g);   // 이 무늬를 뜰 수 있는 굵기만
   const sess = state.sessions.find(s => s.craft === state.craft && s.pid === p.id);
@@ -125,12 +126,12 @@ function renderDetail() {
     ${startBtns}
     <div class="folds">
     ${gbar || cchips ? fold("yarn", "실 바꿔 보기", [WEIGHTS[g.w] ? WEIGHTS[g.w].name : "", mainC].filter(Boolean).join(" · "), gbar + cchips) : ""}
-    ${fold("can", "이 무늬로 뜰 수 있는 작품", `${r.doable.length}개`, `${(() => { const card = x => {
+    ${!can.length && !later.length ? "" : fold("can", "이 무늬로 뜰 수 있는 작품", `${can.length}개`, `${(() => { const card = x => {
       const nt = x.st === "ok" ? `약 ${r.have - x.need}g 남아요` : r.have >= x.need ? "거의 딱 맞아요" : `약 ${x.need - r.have}g 부족`;
       return `<li><b class="nm">${x.pr.name}</b><span class="g">${x.need}g · ${nt}</span><span class="st-pill ${x.st}">${stLabel[x.st]}</span></li>`; };
-      const first = r.doable.slice(0, 4), rest = r.doable.slice(4);   // 처음엔 4개만, 나머지는 접어 둬요
+      const first = can.slice(0, 4), rest = can.slice(4);   // 처음엔 4개만, 나머지는 접어 둬요
       return `<ul class="canlist">${first.map(card).join("")}</ul>${rest.length ? `<details class="more-fold"><summary><span class="o">${rest.length}개 더 보기</span><span class="c">접기</span></summary><ul class="canlist">${rest.map(card).join("")}</ul></details>` : ""}`; })()}
-    ${r.later.length ? `<p class="more">실이 더 있으면: ${r.later.slice(0, 4).map(x => `${x.pr.name} ${x.need}g`).join(" · ")}</p>` : ""}`)}
+    ${later.length ? `<p class="more">실이 더 있으면: ${later.slice(0, 4).map(x => `${x.pr.name} ${x.need}g`).join(" · ")}</p>` : ""}`)}
     ${fold("rx", "단별 뜨는 법", "코 잡기부터 마무리까지", recipeHTML(rx, cols, { noChart: true }))}
     ${fold("info", "더 알아보기", "", `<div class="chips">${chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>${srcBtn(p.src, p.name)}
     <p class="note">폭 20cm로 뜨면 길이 약 ${z.len}cm예요. 소요량과 크기는 일반적인 굵기와 손땀으로 잡은 대략값이라 10~20% 차이가 날 수 있어요.</p>`)}

@@ -35,19 +35,21 @@ const nw = { craft: "crochet", cat: "all" };
 function nwOpen() { nw.craft = state.craft; nw.cat = "all"; finder.nw = ""; nwRender(); openSheet("sheet-new"); $("sheet-new").querySelector(".sheet-panel").scrollTop = 0; }
 function nwRender() {
   $("new-body").innerHTML = `<div class="field"><span class="label">어떤 바늘로 뜰까요</span><div class="sg" role="group" aria-label="바늘">${["crochet", "knit"].map(c => `<button type="button" data-nw-craft="${c}" aria-pressed="${nw.craft === c}">${craftName(c)}</button>`).join("")}</div></div>
-    <div class="field"><span class="label">무엇을 뜰까요</span>${findBox("nw", "이름으로 찾기 (예: 모자, 고양이)")}</div>${findBody("nw")}`;
+    <div class="field"><span class="label">무엇을 뜰까요</span>${findBox("nw", "이름으로 찾기 (예: 고양이, 지갑)")}</div>${findBody("nw")}`;
   requestAnimationFrame(() => paintHues($("new-body")));
 }
-const nwList = c => PROJECTS[c].filter(pr => pjFit(pr, c).length);
+const nwList = c => PROJECTS[c].filter(pr => isGiven(pr) && pjFit(pr, c).length);
 function nwBody() {
   const c = nw.craft, q = finding("nw"), all = nwList(c), own = state.myProj.filter(m => m.craft === c), inCat = (pr, k) => k === "all" || (k === "cat" ? isCatPj(pr) : (CAT_OF[pr.id] || "small") === k);
+  const noPat = `<button type="button" class="band-btn" data-nw-pat><span>작품 없이 무늬만 골라서 뜨기</span><span aria-hidden="true">›</span></button>`;
+  if (!all.length && !own.length && !q) return `<div class="empty">${craftName(c)} 작품은 아직 없어요. 무늬를 골라서 바로 떠 보세요.<button type="button" class="primary" data-nw-pat>무늬 고르기</button></div>`;
   const cats = [["all", "전체"], ["cat", "고양이"], ...CATS.slice(1), ["own", "내가 등록한 것"]].filter(([k]) => k === "all" || (k === "own" ? own.length : all.some(pr => inCat(pr, k)))), cat = cats.some(x => x[0] === nw.cat) ? nw.cat : "all";
   const prs = q ? all.filter(pr => pjHit(q, pr)) : cat === "own" ? [] : all.filter(pr => inCat(pr, cat)), mine = q ? own.filter(m => findHit(q, m.name)) : cat === "own" || cat === "all" ? own : [];
   const pic = pr => pr.photo ? `<img src="${pr.photo}" alt="" loading="lazy">` : `<canvas data-hue="${PJ_PAT[c][pr.id] || (pjFit(pr, c)[0] || PATTERNS[c][0]).id}" data-craft="${c}" data-n="${Math.max(0, PROJECTS[c].indexOf(pr))}" aria-hidden="true"></canvas>`;
   const card = (pr, sub) => `<div class="ncard"><button type="button" data-nw-pr="${esc(pr.id)}">${pic(pr)}<b>${esc(pr.name)}</b>${sub ? `<span>${sub}</span>` : ""}</button></div>`;
   const sorted = prs.slice().sort((a, b) => !!b.photo - !!a.photo), oc = otherCraft(c), more = q ? nwList(oc).filter(pr => pjHit(q, pr)).length + state.myProj.filter(m => m.craft === oc && findHit(q, m.name)).length : 0;
   return `${q ? "" : chips("nw-cat", cat, cats, "작품 종류")}${mine.length + sorted.length ? `<div class="g3">${mine.map(m => card(m, "내가 등록한 것")).join("")}${sorted.map(pr => card(pr)).join("")}</div>` : findNone(q)}
-    ${q ? findOther(more, oc) : ""}<button type="button" class="band-btn" data-nw-pat><span>작품 없이 무늬만 골라서 뜨기</span><span aria-hidden="true">›</span></button>`;
+    ${q ? findOther(more, oc) : ""}${noPat}`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-nw-craft],[data-nw-cat],[data-nw-pr],[data-nw-pat],[data-find-craft]"); if (!b) return; const d = b.dataset;

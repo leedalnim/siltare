@@ -29,7 +29,7 @@ const PJ_CAN = ["ok", "tight", "risk"], PJ_TEXT = { ok: "실이 충분해요", t
 // 사진이 없는 작품은 어울리는 무늬를 크게 보여 줘요 (작품마다 다른 무늬)
 const PJ_PAT = { knit: { coaster: "garter", scrunchie: "stock", sleeve: "rib", pouch: "seed", headband: "cable", wrist: "rib", babyhat: "stock", cowl: "brioche", mitten: "fairisle", beanie: "rib", socks: "stripe", scarf: "cable", shawl: "lace", vest: "waffle", sweater: "fairisle", blanket: "basket" },
   crochet: { flower: "flower", catcoaster: "cat", catround: "blackcat", catbag: "blackcat", coaster: "granny", scrubby: "puff", scrunchie: "hdc", granny1: "granny", keyring: "amigu", sleeve: "moss", headband: "blodc", pouch: "popcorn", amigurumi: "amigu", beanie: "blohdc", bucket: "sc", netbag: "mesh", scarf: "shell", shawl: "lace", blanket: "grannyst" } };
-const pjFit = (pr, craft) => PATTERNS[craft].filter(p => pr.tags.some(t => p.suits.includes(t)));
+const pjFit = (pr, craft) => shownPats(PATTERNS[craft].filter(p => (pr.tags || []).some(t => p.suits.includes(t))));   // 직접 등록한 작품은 tags가 없어요
 const isCatPj = pr => /cat/.test(pr.id) || pr.tags.includes("cat") || /고양이|냥이/.test(pr.name);
 // 작품 하나를 내 실 전부(모든 굵기)와 맞춰 봐요: 가장 넉넉한 굵기를 골라요
 function projInfo(pr, gs) {
@@ -46,15 +46,16 @@ function projInfo(pr, gs) {
   else text = PJ_TEXT[st];
   return { pr, best, pat, pats: ok, st, text };
 }
-const projList = () => { const gs = groups(); return PROJECTS[state.craft].filter(pr => pjFit(pr, state.craft).length).map(pr => projInfo(pr, gs)); };
+const projList = () => { const gs = groups(); return PROJECTS[state.craft].filter(pr => isGiven(pr) && pjFit(pr, state.craft).length).map(pr => projInfo(pr, gs)); };
 const pjPic = (r, big) => r.pr.photo ? `<img src="${r.pr.photo}" alt="" ${big ? "" : 'loading="lazy"'}>` : `<canvas data-hue="${r.pat.id}" data-n="${Math.max(0, PROJECTS[state.craft].indexOf(r.pr))}" aria-hidden="true"></canvas>`;
 function renderProjects() {
-  $("v-projects").innerHTML = `<div class="view-hd"><h2 id="h-projects">작품</h2></div>${findBox("projects", "작품 찾기 (예: 모자, 고양이)")}${findBody("projects")}`;
+  $("v-projects").innerHTML = `<div class="view-hd"><h2 id="h-projects">작품</h2></div>${projList().length ? findBox("projects", "작품 찾기 (예: 고양이, 지갑)") : ""}${findBody("projects")}`;
   requestAnimationFrame(() => paintHues($("v-projects")));
 }
 function projBody() {
   const q = finding("projects");
   const act = activeSet(), all = projList(), rank = { ok: 0, tight: 0, risk: 1, no: 2, other: 3 }, key = r => starKey("j", r.pr.id);
+  if (!all.length) return `<div class="empty">${craftName()} 작품은 아직 없어요.<button type="button" class="primary" data-new-sess>+ 새로 뜨기</button></div>`;
   const has = state.yarns.length > 0, list0 = state.onlyCan && has ? all.filter(r => PJ_CAN.includes(r.st) || act.has(key(r))) : all, inCat = (r, c) => c === "all" || (c === "cat" ? isCatPj(r.pr) : c === "star" ? isStar(key(r)) : (CAT_OF[r.pr.id] || "small") === c);
   const cats = [["all", "전체"], ["cat", "고양이"], ...CATS.slice(1), ["star", "★ 즐겨찾기"]].filter(([k]) => k === "all" || all.some(r => inCat(r, k)));
   const cat = cats.some(c => c[0] === state.cat) ? state.cat : "all";
@@ -66,7 +67,7 @@ function projBody() {
   html += list.length ? `<div class="g2">${list.map(r => `<div class="gcard"><button type="button" class="gmain" data-proj="${r.pr.id}">${pjPic(r)}<b>${r.pr.name}</b>${has || r.st === "other" && r.pats.length ? `<span class="${PJ_CAN.includes(r.st) ? "can " + r.st : ""}">${r.text}</span>` : ""}</button>${starBtn(key(r), r.pr.name)}${act.has(key(r)) ? `<span class="ing">뜨는 중</span>` : ""}</div>`).join("")}</div>`
     : q ? findNone(q) : `<div class="empty">지금 실로 뜰 수 있는 작품이 여기엔 없어요.<button type="button" class="primary" data-can-off>모든 작품 보기</button></div>`;
   const oc = otherCraft(state.craft);
-  return html + (q ? findOther(PROJECTS[oc].filter(pr => pjFit(pr, oc).length && pjHit(q, pr)).length, oc) : "");
+  return html + (q ? findOther(PROJECTS[oc].filter(pr => isGiven(pr) && pjFit(pr, oc).length && pjHit(q, pr)).length, oc) : "");
 }
 // 작품 자세히: 사진 · 실 형편 · 무늬 고르기 · 뜨기 시작
 function openProj(id) { state.projId = id; state.projPat = null; renderProj(); if ($("sheet-proj").hidden) openSheet("sheet-proj"); $("sheet-proj").querySelector(".sheet-panel").scrollTop = 0; }
@@ -99,15 +100,16 @@ function renderPatterns() {
   let html = `<div class="view-hd"><h2 id="h-patterns">무늬</h2></div>
     <div class="sg" role="group" aria-label="보기"><button type="button" data-pview="list" aria-pressed="${!guide}">무늬 모음</button><button type="button" data-pview="guide" aria-pressed="${guide}">기호 사전</button></div>`;
   if (guide) { $("v-patterns").innerHTML = html; return; }
-  $("v-patterns").innerHTML = html + findBox("patterns", "무늬 찾기 (예: 꽈배기, 부채)") + findBody("patterns");
+  $("v-patterns").innerHTML = html + (PATTERNS[state.craft].some(p => PAT_CAT[state.craft][p.id] && patShown(p)) ? findBox("patterns", "무늬 찾기 (예: 부채, 퍼프)") : "") + findBody("patterns");
   requestAnimationFrame(() => paintHues($("v-patterns")));
 }
 function patBody() {
   const act = activeSet(), C = PAT_CAT[state.craft], q = finding("patterns");
-  const cats = PAT_CATS.filter(([k]) => k === "all" || Object.values(C).includes(k)), cat = cats.some(c => c[0] === state.pcat) ? state.pcat : "all";
-  const ids = Object.keys(C), list = PATTERNS[state.craft].filter(p => C[p.id]).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+  const cats = PAT_CATS.filter(([k]) => k === "all" || PATTERNS[state.craft].some(p => C[p.id] === k && patShown(p))), cat = cats.some(c => c[0] === state.pcat) ? state.pcat : "all";
+  const ids = Object.keys(C), list = PATTERNS[state.craft].filter(p => C[p.id] && patShown(p)).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+  if (!list.length) return `<div class="empty">${craftName()} 무늬는 아직 없어요.<button type="button" class="primary" data-new-sess>+ 새로 뜨기</button></div>`;
   const oc = otherCraft(state.craft), show = p => q ? patHit(q, p) : cat === "all" || C[p.id] === cat;
-  return (q ? "" : chips("pcat", cat, cats, "무늬 종류")) + (!list.some(show) ? findNone(q) : `<div class="g2">${list.map((p, i) => !show(p) ? "" : `<div class="gcard"><button type="button" class="gmain" data-p="${p.id}"><canvas data-hue="${p.id}" data-n="${i}" aria-hidden="true"></canvas><b>${p.name}</b><span>${p.note}</span></button>${starBtn(starKey("p", p.id), p.name)}${act.has(starKey("p", p.id)) ? `<span class="ing">뜨는 중</span>` : ""}</div>`).join("")}</div>`) + (q ? findOther(PATTERNS[oc].filter(p => PAT_CAT[oc][p.id] && patHit(q, p)).length, oc) : "");
+  return (q ? "" : chips("pcat", cat, cats, "무늬 종류")) + (!list.some(show) ? findNone(q) : `<div class="g2">${list.map((p, i) => !show(p) ? "" : `<div class="gcard"><button type="button" class="gmain" data-p="${p.id}"><canvas data-hue="${p.id}" data-n="${i}" aria-hidden="true"></canvas><b>${p.name}</b><span>${p.note}</span></button>${starBtn(starKey("p", p.id), p.name)}${act.has(starKey("p", p.id)) ? `<span class="ing">뜨는 중</span>` : ""}</div>`).join("")}</div>`) + (q ? findOther(PATTERNS[oc].filter(p => PAT_CAT[oc][p.id] && patShown(p) && patHit(q, p)).length, oc) : "");
 }
 // 무늬를 열 때: 지금 고른 굵기로 안 되면, 되는 굵기의 실로 바꿔서 계산해요
 function fitGroup(pid) {
