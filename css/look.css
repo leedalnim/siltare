@@ -171,3 +171,12 @@ button.row .tx span { color: color-mix(in srgb, var(--ink) 78%, transparent); }
 .yarns { list-style: none; margin: 0; padding: 0; } .yarns .yrow { grid-template-columns: 34px minmax(0, 1fr) auto auto; padding: 10px 0; border-radius: 0; background: none; } .yarns .yrow + .yrow { border-top: 1px solid var(--line); } .yarns .ydot { width: 34px; height: 34px; } .yarns .yrow em { font-size: 16px; }
 .set-card > .set-add { width: 100%; min-height: 54px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--accent); font-size: 15.5px; font-weight: 700; text-align: left; padding: 0; }
 .set-card > .fd { border-radius: 0; }
+
+/* 찾기 · 새로 뜨기 */
+.find { position: relative; display: block; } .find svg { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.find input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px 10px 42px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+.find input::placeholder { color: var(--muted); opacity: 1; } .find-body { display: grid; gap: 14px; min-width: 0; } .find-body > * { min-width: 0; }
+#sheet-new .sheet-panel { height: 90%; } #new-body { display: grid; gap: 16px; align-content: start; } #new-body > * { min-width: 0; margin: 0; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; } @media (min-width: 560px) { .g3 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ncard button { display: grid; gap: 2px; align-content: start; width: 100%; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; } .ncard img, .ncard canvas { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; margin-bottom: 5px; background: var(--track); }
+.ncard b { font-size: 14.5px; font-weight: 600; line-height: 1.35; word-break: keep-all; } .ncard span { font-size: 13px; color: var(--muted); }

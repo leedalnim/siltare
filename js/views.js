@@ -49,19 +49,24 @@ function projInfo(pr, gs) {
 const projList = () => { const gs = groups(); return PROJECTS[state.craft].filter(pr => pjFit(pr, state.craft).length).map(pr => projInfo(pr, gs)); };
 const pjPic = (r, big) => r.pr.photo ? `<img src="${r.pr.photo}" alt="" ${big ? "" : 'loading="lazy"'}>` : `<canvas data-hue="${r.pat.id}" data-n="${Math.max(0, PROJECTS[state.craft].indexOf(r.pr))}" aria-hidden="true"></canvas>`;
 function renderProjects() {
+  $("v-projects").innerHTML = `<div class="view-hd"><h2 id="h-projects">작품</h2></div>${findBox("projects", "작품 찾기 (예: 모자, 고양이)")}${findBody("projects")}`;
+  requestAnimationFrame(() => paintHues($("v-projects")));
+}
+function projBody() {
+  const q = finding("projects");
   const act = activeSet(), all = projList(), rank = { ok: 0, tight: 0, risk: 1, no: 2, other: 3 }, key = r => starKey("j", r.pr.id);
   const has = state.yarns.length > 0, list0 = state.onlyCan && has ? all.filter(r => PJ_CAN.includes(r.st) || act.has(key(r))) : all, inCat = (r, c) => c === "all" || (c === "cat" ? isCatPj(r.pr) : c === "star" ? isStar(key(r)) : (CAT_OF[r.pr.id] || "small") === c);
   const cats = [["all", "전체"], ["cat", "고양이"], ...CATS.slice(1), ["star", "★ 즐겨찾기"]].filter(([k]) => k === "all" || all.some(r => inCat(r, k)));
   const cat = cats.some(c => c[0] === state.cat) ? state.cat : "all";
-  const list = list0.filter(r => inCat(r, cat)).map((r, i) => [r, i]).sort((a, b) => pinRank(key(a[0]), act) - pinRank(key(b[0]), act) || !!b[0].pr.photo - !!a[0].pr.photo || rank[a[0].st] - rank[b[0].st] || a[1] - b[1]).map(x => x[0]);
-  let html = `<div class="view-hd"><h2 id="h-projects">작품</h2></div>`;
-  html += has ? `<label class="can-sw"><span>내 실로 뜰 수 있는 것만</span><input type="checkbox" id="only-can" role="switch"${state.onlyCan ? " checked" : ""}><i aria-hidden="true"></i></label>`
+  const list = (q ? all.filter(r => pjHit(q, r.pr)) : list0.filter(r => inCat(r, cat))).map((r, i) => [r, i]).sort((a, b) => pinRank(key(a[0]), act) - pinRank(key(b[0]), act) || !!b[0].pr.photo - !!a[0].pr.photo || rank[a[0].st] - rank[b[0].st] || a[1] - b[1]).map(x => x[0]);
+  let html = "";
+  if (!q) html += has ? `<label class="can-sw"><span>내 실로 뜰 수 있는 것만</span><input type="checkbox" id="only-can" role="switch"${state.onlyCan ? " checked" : ""}><i aria-hidden="true"></i></label>`
     : `<button type="button" class="band-btn" data-open-add><span>내 실을 등록하면 뜰 수 있는지 알려 드려요</span><span aria-hidden="true">+ 등록</span></button>`;
-  html += chips("cat", cat, cats, "작품 종류");
+  if (!q) html += chips("cat", cat, cats, "작품 종류");
   html += list.length ? `<div class="g2">${list.map(r => `<div class="gcard"><button type="button" class="gmain" data-proj="${r.pr.id}">${pjPic(r)}<b>${r.pr.name}</b>${has || r.st === "other" && r.pats.length ? `<span class="${PJ_CAN.includes(r.st) ? "can " + r.st : ""}">${r.text}</span>` : ""}</button>${starBtn(key(r), r.pr.name)}${act.has(key(r)) ? `<span class="ing">뜨는 중</span>` : ""}</div>`).join("")}</div>`
-    : `<div class="empty">지금 실로 뜰 수 있는 작품이 여기엔 없어요.<button type="button" class="primary" data-can-off>모든 작품 보기</button></div>`;
-  $("v-projects").innerHTML = html;
-  requestAnimationFrame(() => paintHues($("v-projects")));
+    : q ? findNone(q) : `<div class="empty">지금 실로 뜰 수 있는 작품이 여기엔 없어요.<button type="button" class="primary" data-can-off>모든 작품 보기</button></div>`;
+  const oc = otherCraft(state.craft);
+  return html + (q ? findOther(PROJECTS[oc].filter(pr => pjFit(pr, oc).length && pjHit(q, pr)).length, oc) : "");
 }
 // 작품 자세히: 사진 · 실 형편 · 무늬 고르기 · 뜨기 시작
 function openProj(id) { state.projId = id; state.projPat = null; renderProj(); if ($("sheet-proj").hidden) openSheet("sheet-proj"); $("sheet-proj").querySelector(".sheet-panel").scrollTop = 0; }
@@ -90,15 +95,19 @@ const PAT_CATS = [["all", "전체"], ["base", "기본"], ["hole", "구멍 무늬
 const PAT_CAT = { knit: { stock: "base", garter: "base", rib: "base", seed: "base", lace: "hole", stripe: "color", slip: "color", fairisle: "color", basket: "tex", waffle: "tex", cable: "tex", brioche: "tex" },
   crochet: { sc: "base", hdc: "base", dc: "base", tr: "base", blohdc: "base", blodc: "base", moss: "base", shell: "hole", vst: "hole", cluster: "hole", mesh: "hole", lace: "hole", stripe: "color", grannyst: "color", c2c: "color", popcorn: "tex", puff: "tex", waffle: "tex", granny: "motif", flower: "motif", cat: "motif", amigu: "motif" } };   // 여기 없는 무늬(필레 커튼 등)는 작품 하나뿐이라 작품 탭에만 있어요
 function renderPatterns() {
-  const guide = state.pview === "guide", act = activeSet(), C = PAT_CAT[state.craft];
+  const guide = state.pview === "guide";
   let html = `<div class="view-hd"><h2 id="h-patterns">무늬</h2></div>
     <div class="sg" role="group" aria-label="보기"><button type="button" data-pview="list" aria-pressed="${!guide}">무늬 모음</button><button type="button" data-pview="guide" aria-pressed="${guide}">기호 사전</button></div>`;
   if (guide) { $("v-patterns").innerHTML = html; return; }
+  $("v-patterns").innerHTML = html + findBox("patterns", "무늬 찾기 (예: 꽈배기, 부채)") + findBody("patterns");
+  requestAnimationFrame(() => paintHues($("v-patterns")));
+}
+function patBody() {
+  const act = activeSet(), C = PAT_CAT[state.craft], q = finding("patterns");
   const cats = PAT_CATS.filter(([k]) => k === "all" || Object.values(C).includes(k)), cat = cats.some(c => c[0] === state.pcat) ? state.pcat : "all";
   const ids = Object.keys(C), list = PATTERNS[state.craft].filter(p => C[p.id]).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
-  html += chips("pcat", cat, cats, "무늬 종류") + `<div class="g2">${list.map((p, i) => cat !== "all" && C[p.id] !== cat ? "" : `<div class="gcard"><button type="button" class="gmain" data-p="${p.id}"><canvas data-hue="${p.id}" data-n="${i}" aria-hidden="true"></canvas><b>${p.name}</b><span>${p.note}</span></button>${starBtn(starKey("p", p.id), p.name)}${act.has(starKey("p", p.id)) ? `<span class="ing">뜨는 중</span>` : ""}</div>`).join("")}</div>`;
-  $("v-patterns").innerHTML = html;
-  requestAnimationFrame(() => paintHues($("v-patterns")));
+  const oc = otherCraft(state.craft), show = p => q ? patHit(q, p) : cat === "all" || C[p.id] === cat;
+  return (q ? "" : chips("pcat", cat, cats, "무늬 종류")) + (!list.some(show) ? findNone(q) : `<div class="g2">${list.map((p, i) => !show(p) ? "" : `<div class="gcard"><button type="button" class="gmain" data-p="${p.id}"><canvas data-hue="${p.id}" data-n="${i}" aria-hidden="true"></canvas><b>${p.name}</b><span>${p.note}</span></button>${starBtn(starKey("p", p.id), p.name)}${act.has(starKey("p", p.id)) ? `<span class="ing">뜨는 중</span>` : ""}</div>`).join("")}</div>`) + (q ? findOther(PATTERNS[oc].filter(p => PAT_CAT[oc][p.id] && patHit(q, p)).length, oc) : "");
 }
 // 무늬를 열 때: 지금 고른 굵기로 안 되면, 되는 굵기의 실로 바꿔서 계산해요
 function fitGroup(pid) {
@@ -112,6 +121,13 @@ function starRows() {   // 즐겨찾기한 무늬·작품 (대바늘·코바늘 
     .filter(Boolean).sort((a, b) => b.at - a.at);
 }
 function renderMine() {
+  $("v-mine").innerHTML = `<div class="view-hd"><h2 id="h-mine">내 도안</h2></div>
+    <div class="two"><button type="button" data-dot-new>+ 도안 그리기</button><button type="button" data-my-add>+ 사진·PDF 올리기</button></div>
+    ${myPats.length + starRows().length ? findBox("mine", "내 도안 찾기") : ""}${findBody("mine")}`;
+  requestAnimationFrame(() => paintHues($("v-mine")));
+}
+function mineBody() {
+  const q = finding("mine");
   const stars = starRows(), pats = myPats.slice().sort((a, b) => b.created - a.created), draw = pats.filter(p => p.type === "dot"), up = pats.filter(p => p.type !== "dot");
   const cat = ["draw", "up", "star"].includes(state.mcat) ? state.mcat : "all", shown = cat === "draw" ? draw : cat === "up" ? up : cat === "star" ? [] : pats;
   const mine = p => {
@@ -119,14 +135,12 @@ function renderMine() {
       <span class="tx"><b>${esc(p.name)}</b><span>${p.type === "dot" ? `직접 그린 ${dotChartName(p.kind)}, ${p.w}×${p.h}칸` : `올린 도안${MY_CRAFT[p.craft] ? ", " + MY_CRAFT[p.craft] : ""}${(p.pages || []).length > 1 ? `, ${p.pages.length}장` : ""}`}</span></span>${p.row ? `<em>${p.row}단${p.target ? ` / ${p.target}` : ""}</em>` : ""}</button></li>`; };
   const fav = s => `<li><button type="button" class="row" data-fav="${s.k}"><span class="pic">${s.kind === "j" && s.it.photo ? `<img src="${s.it.photo}" alt="" loading="lazy">` : `<canvas data-hue="${s.kind === "j" ? PJ_PAT[s.craft][s.id] || (pjFit(s.it, s.craft)[0] || {}).id : s.id}" data-craft="${s.craft}" aria-hidden="true"></canvas>`}</span>
       <span class="tx"><b>${s.it.name}</b><span>★ 즐겨찾기한 ${craftName(s.craft)} ${s.kind === "j" ? "작품" : "무늬"}</span></span></button></li>`;
-  const rows = shown.map(mine).join("") + (cat === "all" || cat === "star" ? stars.map(fav).join("") : "");
+  const rows = q ? pats.filter(p => findHit(q, p.name, p.memo, p.type === "dot" ? "직접 그린 " + dotChartName(p.kind) : "올린 도안")).map(mine).join("") + stars.filter(s => s.kind === "j" ? pjHit(q, s.it) : patHit(q, s.it)).map(fav).join("")
+    : shown.map(mine).join("") + (cat === "all" || cat === "star" ? stars.map(fav).join("") : "");
   const none = { all: "아직 도안이 없어요. 직접 그리거나, 받은 사진·PDF를 올려 보세요. ☆를 누른 무늬와 작품도 여기에 모여요.", draw: "직접 그린 도안이 없어요.", up: "올린 도안이 없어요.", star: "즐겨찾기가 없어요. 작품이나 무늬의 ☆를 누르면 여기에 모여요." }[cat];
-  $("v-mine").innerHTML = `<div class="view-hd"><h2 id="h-mine">내 도안</h2></div>
-    <div class="two"><button type="button" data-dot-new>+ 도안 그리기</button><button type="button" data-my-add>+ 사진·PDF 올리기</button></div>
-    ${chips("mcat", cat, [["all", "전체"], ["draw", "직접 그린 것", draw.length], ["up", "올린 것", up.length], ["star", "★ 즐겨찾기", stars.length]], "도안 종류")}
-    ${rows ? `<ul class="rows">${rows}</ul>` : `<div class="empty">${none}</div>`}
+  return `${q ? "" : chips("mcat", cat, [["all", "전체"], ["draw", "직접 그린 것", draw.length], ["up", "올린 것", up.length], ["star", "★ 즐겨찾기", stars.length]], "도안 종류")}
+    ${rows ? `<ul class="rows">${rows}</ul>` : q ? findNone(q) : `<div class="empty">${none}</div>`}
     ${myPats.length ? `<p class="note">직접 그리거나 올린 도안은 이 기기에만 저장돼요.</p>` : ""}`;
-  requestAnimationFrame(() => paintHues($("v-mine")));
 }
 
 // ----- 뜨는 중 (목록) -----
