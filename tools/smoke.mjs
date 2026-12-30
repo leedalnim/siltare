@@ -12,6 +12,11 @@ await p.click('[data-theme-set="dark"]'); if (await p.evaluate(()=>document.docu
 if (await p.locator('#v-basket [data-bk]').count()!==3 || !await p.locator('#bk-file').count() || !await p.locator('#wake').count()) errs.push("설정 항목이 빠졌어요");
 // 화면 안 꺼지게: 설정에서 켜고 카운터에 다시 들어가면 풀린 잠금을 다시 걸어요
 if (await p.evaluate(async()=>{ let n=0; const real=Object.getOwnPropertyDescriptor(Navigator.prototype,"wakeLock"); Object.defineProperty(navigator,"wakeLock",{configurable:true,value:{request:async()=>{n++; return {released:false,release:async()=>{}};}}}); const t=state.tab; state.tab="basket"; render(); document.getElementById("wake").click(); await 0; await new Promise(r=>setTimeout(r,50)); wakeLock.released=true; state.tab="counter"; render(); await new Promise(r=>setTimeout(r,50)); render(); await setWake(false); state.tab=t; render(); delete navigator.wakeLock; return n!==2; })) errs.push("화면 꺼짐 방지가 다시 안 걸려요");
+// 작품 사진에 연결해 그린 도안(craft "any")이 있어도 모든 탭이 열리고, 저장한 도안이 다 보이는지
+await p.evaluate(()=>{ window._keep=myPats; myPats=PROJECTS.crochet.filter(x=>x.draw).map((x,i)=>({id:"q"+i,type:"dot",kind:"filet",name:x.name,w:x.draw.w,h:x.draw.h,pal:["#FFFFFF","#1D1A24"],cells:"0".repeat(x.draw.w*x.draw.h),row:i,target:x.draw.h,craft:"any",pages:[],fromPr:x.id,created:i+1})); });
+for (const t of ["counter","projects","patterns","mine","basket"]) { const bad=await p.evaluate(t=>{ try { state.tab=t; state.sess=null; if (t==="mine") state.mcat="all"; render(); return ""; } catch(e) { return e.message; } }, t); if (bad) errs.push("그린 도안이 있으면 "+t+" 탭이 멈춰요: "+bad); n++; }
+if (await p.evaluate(()=>{ state.tab="mine"; render(); return document.querySelectorAll("#v-mine [data-my-open]").length!==myPats.length; })) errs.push("내 도안 목록에 빠진 도안이 있어요");
+await p.evaluate(()=>{ myPats=window._keep; render(); });
 // 기호 사전, 작품 자세히(전부), 뜨기 시작까지
 await p.click("#tab-patterns"); await p.click('[data-pview="guide"]'); if (!await p.locator("#sym-grid .sym-tile").count()) errs.push("기호 사전이 비었어요"); await p.click('[data-pview="list"]');
 for (const craft of ["knit","crochet"]) { await p.evaluate(c=>{state.craft=c; state.tab="projects"; state.cat="all"; render();}, craft);

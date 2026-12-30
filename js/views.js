@@ -114,7 +114,7 @@ function starRows() {   // 즐겨찾기한 무늬·작품 (대바늘·코바늘 
 function renderMine() {
   const stars = starRows(), pats = myPats.slice().sort((a, b) => b.created - a.created), draw = pats.filter(p => p.type === "dot"), up = pats.filter(p => p.type !== "dot");
   const cat = ["draw", "up", "star"].includes(state.mcat) ? state.mcat : "all", shown = cat === "draw" ? draw : cat === "up" ? up : cat === "star" ? [] : pats;
-  const mine = p => { const pr = p.fromPr && projFind(p.craft || "crochet", p.fromPr) || PROJECTS.crochet.find(x => x.id === p.fromPr);
+  const mine = p => {
     return `<li><button type="button" class="row" data-my-open="${p.id}"><span class="pic${p.type === "dot" ? " dot" : ""}">${p.thumb ? `<img src="${p.thumb}" alt="">` : `<span class="my-pdf">PDF</span>`}</span>
       <span class="tx"><b>${esc(p.name)}</b><span>${p.type === "dot" ? `직접 그린 ${dotChartName(p.kind)}, ${p.w}×${p.h}칸` : `올린 도안${MY_CRAFT[p.craft] ? ", " + MY_CRAFT[p.craft] : ""}${(p.pages || []).length > 1 ? `, ${p.pages.length}장` : ""}`}</span></span>${p.row ? `<em>${p.row}단${p.target ? ` / ${p.target}` : ""}</em>` : ""}</button></li>`; };
   const fav = s => `<li><button type="button" class="row" data-fav="${s.k}"><span class="pic">${s.kind === "j" && s.it.photo ? `<img src="${s.it.photo}" alt="" loading="lazy">` : `<canvas data-hue="${s.kind === "j" ? PJ_PAT[s.craft][s.id] || (pjFit(s.it, s.craft)[0] || {}).id : s.id}" data-craft="${s.craft}" aria-hidden="true"></canvas>`}</span>
