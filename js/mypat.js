@@ -201,7 +201,7 @@ document.addEventListener("click", e => {
     const nm = prompt("도안 이름", p.name); if (nm === null) return;
     const mm = prompt("메모", p.memo || ""); const tg = prompt("목표 단수 (비우면 없음)", p.target || "");
     p.name = nm.trim() || p.name; if (mm !== null) p.memo = mm.trim(); if (tg !== null) p.target = Math.max(0, parseInt(tg, 10) || 0);
-    mySave(); myOpenView(p.id, true); if (state.tab === "mine") renderMine(); return;
+    mySave(); myOpenView(p.id, true); if (state.tab === "projects") renderProjects(); return;
   }
   const dl = t.closest("[data-my-del]"); if (dl && p) {
     if (!confirm(`'${p.name}' 도안을 삭제할까요? 파일도 함께 지워져요.`)) return;

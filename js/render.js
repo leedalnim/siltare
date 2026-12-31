@@ -50,7 +50,7 @@ const refBtns = pr => srcBtn(pr.orig, pr.name) + (pr.refs || []).map(([src, kind
 function drawBtn(pr) {
   if (!pr.draw) return "";
   const mine = typeof myPats !== "undefined" && myPats.find(p => p.type === "dot" && p.fromPr === pr.id);
-  return mine ? `<button type="button" class="src-btn" data-my-open="${mine.id}">내가 그린 방안 도안 보기 · 단수 세기</button>`
+  return mine ? `<button type="button" class="src-btn" data-my-open="${mine.id}">내가 그린 도안 보기·고치기</button>`
     : `<button type="button" class="src-btn" data-dot-new data-dot-from="${pr.id}">방안 도안 그리기</button>`;
 }
 // ---------- 무늬 상세: 무늬 크게 / 기호 도안 / 완성품 ----------

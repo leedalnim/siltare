@@ -9,7 +9,7 @@ document.addEventListener("click", e => {
   if (d.star) {
     if (state.stars[d.star]) delete state.stars[d.star]; else state.stars[d.star] = Date.now();
     const on = !!state.stars[d.star];
-    save(); render(); toast(on ? "즐겨찾기에 넣었어요. 내 도안에서 모아 볼 수 있어요" : "즐겨찾기에서 뺐어요"); return;
+    save(); render(); toast(on ? `즐겨찾기에 넣었어요. ${d.star.includes(":p:") ? "뜨는 법" : "도안"}의 ★에서 모아 볼 수 있어요` : "즐겨찾기에서 뺐어요"); return;
   }
   if (d.cv) { ctrUI.view = d.cv; renderCounter(); return; }
   if (d.cat) { state.cat = d.cat; saveLocal(); keepChips("v-projects", renderProjects); return; }

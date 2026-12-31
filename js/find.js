@@ -1,6 +1,6 @@
-// ---------- 찾기: 작품 · 무늬 · 내 도안 목록과 '새로 뜨기'에서 이름으로 찾아요 ----------
-const finder = { projects: "", patterns: "", mine: "", nw: "" };   // 저장하지 않아요. 다른 메뉴로 가면 비워요
-const FIND_BODY = { projects: () => projBody(), patterns: () => patBody(), mine: () => mineBody(), nw: () => nwBody() };
+// ---------- 찾기: 도안 · 뜨는 법 목록과 '새로 뜨기'에서 이름으로 찾아요 ----------
+const finder = { projects: "", patterns: "", nw: "" };   // 저장하지 않아요. 다른 메뉴로 가면 비워요
+const FIND_BODY = { projects: () => projBody(), patterns: () => patBody(), nw: () => nwBody() };
 // 흔히 부르는 다른 이름으로도 찾게 해 줘요
 const FIND_ALIAS = { beanie: "모자", babyhat: "모자", bucket: "모자 벙거지", scarf: "목도리", cowl: "목도리", headband: "머리띠", scrunchie: "머리끈 헤어끈", wrist: "장갑 팔토시", mitten: "장갑", socks: "양말", keyring: "열쇠고리", amigurumi: "인형",
   netbag: "가방 장바구니", pouch: "주머니 가방", blanket: "블랭킷 이불", sweater: "옷 니트", vest: "옷 베스트", coaster: "컵받침", catcoaster: "컵받침", sleeve: "텀블러", flower: "꽃", shawl: "숄 어깨" };
@@ -28,7 +28,7 @@ const findOther = (n, c) => n ? `<button type="button" class="band-btn" data-fin
 function findPaint(k) { const b = $("fb-" + k); if (!b) return; b.innerHTML = FIND_BODY[k](); requestAnimationFrame(() => paintHues(b)); }
 document.addEventListener("input", e => { const k = e.target.dataset && e.target.dataset.find; if (!k) return; finder[k] = e.target.value; findPaint(k); });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.find) { e.preventDefault(); e.target.blur(); } });
-document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-tab]")) finder.projects = finder.patterns = finder.mine = ""; }, true);
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-tab]")) finder.projects = finder.patterns = ""; }, true);
 
 // ---------- 새로 뜨기: 바늘 고르기 → 뜰 것 고르기 (찾기) → 무늬 → 크기 ----------
 const nw = { craft: "crochet", cat: "all" };
@@ -40,20 +40,22 @@ function nwRender() {
 }
 const nwList = c => PROJECTS[c].filter(pr => isGiven(pr) && pjFit(pr, c).length);
 function nwBody() {
-  const c = nw.craft, q = finding("nw"), all = nwList(c), own = state.myProj.filter(m => m.craft === c), inCat = (pr, k) => k === "all" || (k === "cat" ? isCatPj(pr) : (CAT_OF[pr.id] || "small") === k);
+  const c = nw.craft, q = finding("nw"), all = nwList(c), own = state.myProj.filter(m => m.craft === c), pats = ownPats().filter(p => !chartCraft(p) || chartCraft(p) === c), inCat = (pr, k) => k === "all" || (k === "cat" ? isCatPj(pr) : (CAT_OF[pr.id] || "small") === k);
   const noPat = `<button type="button" class="band-btn" data-nw-pat><span>작품 없이 무늬만 골라서 뜨기</span><span aria-hidden="true">›</span></button>`;
-  if (!all.length && !own.length && !q) return `<div class="empty">${craftName(c)} 작품은 아직 없어요. 무늬를 골라서 바로 떠 보세요.<button type="button" class="primary" data-nw-pat>무늬 고르기</button></div>`;
-  const cats = [["all", "전체"], ["cat", "고양이"], ...CATS.slice(1), ["own", "내가 등록한 것"]].filter(([k]) => k === "all" || (k === "own" ? own.length : all.some(pr => inCat(pr, k)))), cat = cats.some(x => x[0] === nw.cat) ? nw.cat : "all";
+  if (!all.length && !own.length && !pats.length && !q) return `<div class="empty">${craftName(c)} 작품은 아직 없어요. 무늬를 골라서 바로 떠 보세요.<button type="button" class="primary" data-nw-pat>무늬 고르기</button></div>`;
+  const cats = [["all", "전체"], ["cat", "고양이"], ...CATS.slice(1), ["own", "내가 넣은 것"]].filter(([k]) => k === "all" || (k === "own" ? own.length + pats.length : all.some(pr => inCat(pr, k)))), cat = cats.some(x => x[0] === nw.cat) ? nw.cat : "all";
   const prs = q ? all.filter(pr => pjHit(q, pr)) : cat === "own" ? [] : all.filter(pr => inCat(pr, cat)), mine = q ? own.filter(m => findHit(q, m.name)) : cat === "own" || cat === "all" ? own : [];
+  const my = q ? pats.filter(p => findHit(q, p.name)) : cat === "own" || cat === "all" ? pats : [], myCard = p => `<div class="ncard"><button type="button" class="${isDot(p) ? "dot" : ""}" ${isDot(p) ? `data-dot-start="${p.id}"` : `data-nw-up="${p.id}"`}>${p.thumb ? `<img src="${p.thumb}" alt="">` : `<span class="my-pdf">PDF</span>`}<b>${esc(p.name)}</b><span>${isDot(p) ? "직접 그린 도안" : "올린 도안"}</span></button></div>`;
   const pic = pr => pr.photo ? `<img src="${pr.photo}" alt="" loading="lazy">` : `<canvas data-hue="${PJ_PAT[c][pr.id] || (pjFit(pr, c)[0] || PATTERNS[c][0]).id}" data-craft="${c}" data-n="${Math.max(0, PROJECTS[c].indexOf(pr))}" aria-hidden="true"></canvas>`;
   const card = (pr, sub) => `<div class="ncard"><button type="button" data-nw-pr="${esc(pr.id)}">${pic(pr)}<b>${esc(pr.name)}</b>${sub ? `<span>${sub}</span>` : ""}</button></div>`;
   const sorted = prs.slice().sort((a, b) => !!b.photo - !!a.photo), oc = otherCraft(c), more = q ? nwList(oc).filter(pr => pjHit(q, pr)).length + state.myProj.filter(m => m.craft === oc && findHit(q, m.name)).length : 0;
-  return `${q ? "" : chips("nw-cat", cat, cats, "작품 종류")}${mine.length + sorted.length ? `<div class="g3">${mine.map(m => card(m, "내가 등록한 것")).join("")}${sorted.map(pr => card(pr)).join("")}</div>` : findNone(q)}
+  return `${q ? "" : chips("nw-cat", cat, cats, "작품 종류")}${my.length + mine.length + sorted.length ? `<div class="g3">${my.map(myCard).join("")}${mine.map(m => card(m, "내가 등록한 것")).join("")}${sorted.map(pr => card(pr)).join("")}</div>` : findNone(q)}
     ${q ? findOther(more, oc) : ""}${noPat}`;
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest("[data-nw-craft],[data-nw-cat],[data-nw-pr],[data-nw-pat],[data-find-craft]"); if (!b) return; const d = b.dataset;
+  const b = e.target.closest && e.target.closest("[data-nw-craft],[data-nw-cat],[data-nw-pr],[data-nw-pat],[data-nw-up],[data-find-craft]"); if (!b) return; const d = b.dataset;
   if ("nwPat" in d) newSessPattern(nw.craft, null);
+  else if (d.nwUp) { const id = d.nwUp; closeSheets(); myOpenView(id); }
   else if (d.nwPr) newSessPattern(nw.craft, d.nwPr);
   else if (d.nwCat) { nw.cat = d.nwCat; const x = $("fb-nw").querySelector(".chiprow").scrollLeft; findPaint("nw"); $("fb-nw").querySelector(".chiprow").scrollLeft = x; }
   else if (d.nwCraft || !$("sheet-new").hidden) { nw.craft = d.nwCraft || d.findCraft; if (d.nwCraft) nw.cat = "all"; nwRender(); }

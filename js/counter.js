@@ -30,12 +30,12 @@ const BAR_ICON = {
   del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
 function barDetail() {
-  const s = state.tab === "counter" && state.sessions.find(x => x.id === state.sess), bd = $("bar-detail");
+  const own = state.tab === "counter" && dotCur(), s = own || state.tab === "counter" && state.sessions.find(x => x.id === state.sess), bd = $("bar-detail");
   document.querySelector(".topbar").classList.toggle("detail", !!s); bd.hidden = !s;
   if (!s) { bd.innerHTML = ""; return; }
   const delC = isConfirming("del", s.id);
   bd.innerHTML = `<button type="button" class="bar-btn" data-sess-back aria-label="뜨는 중 목록으로">${BAR_ICON.back}<span>뜨는 중</span></button>
-    <button type="button" class="bar-btn del${delC ? " warn" : ""}" data-sess-del="${s.id}" aria-label="${delC ? "한 번 더 누르면 삭제돼요" : "이 카운터 삭제"}">${BAR_ICON.del}${delC ? "<span>한 번 더 누르면 삭제</span>" : ""}</button>`;
+    ${own ? "" : `<button type="button" class="bar-btn del${delC ? " warn" : ""}" data-sess-del="${s.id}" aria-label="${delC ? "한 번 더 누르면 삭제돼요" : "이 카운터 삭제"}">${BAR_ICON.del}${delC ? "<span>한 번 더 누르면 삭제</span>" : ""}</button>`}`;
 }
 // 코 세기: 이 단에서 세야 할 코 수 (삼각형은 단이 끝났을 때 콧수, 필레는 칸 수, 나머지는 코 잡은 수)
 function stTarget(s) {
@@ -71,6 +71,12 @@ document.addEventListener("click", e => { const c = e.target.closest && e.target
 function newSessPattern(craft, proj) {
   const pr = proj && PROJECTS[craft].find(x => x.id === proj);
   const fit = (c) => pr ? pjFit(pr, c) : shownPats(PATTERNS[c].filter(p => PAT_CAT[c][p.id]));
+  if (pr && pr.draw) {   // 직접 그린 도안으로 뜨는 작품: 도안이 있으면 바로, 없으면 그리기부터
+    const cs = chartsOf(pr.id);
+    if (cs.length === 1) return dotStart(cs[0].id);
+    if (cs.length) return pickShow("어떤 도안으로 뜰까요?", cs.map(p => ({ v: p.id, label: p.name, sub: `${p.w}×${p.h}칸` })), dotStart);
+    closeSheets(); state.craft = craft; return openProj(pr.id);
+  }
   if (pr) { const ps = fit(craft); if (ps.length === 1) return openSetup({ pid: ps[0].id, craft, proj }); }
   const items = [], crafts = craft ? [craft] : [state.craft, state.craft === "knit" ? "crochet" : "knit"];
   crafts.forEach(c => { items.push({ grp: `${craftName(c)} 무늬` }); fit(c).forEach(p => items.push({ v: `${c}:${p.id}`, label: p.name, sub: p.en })); });
@@ -80,6 +86,7 @@ function newSessPattern(craft, proj) {
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-new-sess]")) nwOpen(); });
 function renderCounter() {
   const box = $("v-counter");
+  const mine = dotCur(); if (mine) return dotCounter(mine);
   const s = state.sessions.find(x => x.id === state.sess);
   if (!s) {
     state.sess = null;
@@ -94,8 +101,9 @@ function renderCounter() {
   const kP = starKey("p", s.pid, s.craft);
   const delC = isConfirming("del", s.id), resetC = isConfirming("reset", s.id);
   let html = `<div class="ctr-head"><div><h2 id="h-counter">${pr ? pr.name : p ? p.name : ""}</h2><span>${pr && p && pr.name !== p.name ? p.name + ", " : ""}${craftName(s.craft)}</span></div>${starBtn(kP, p ? p.name : "", true)}</div>
-    ${s.target && !info.done ? `<div class="ctr-now"><b>${s.row + 1}<small>단 뜰 차례</small></b><p><strong>${s.row} / ${s.target}단</strong>${Math.min(100, Math.round(s.row / s.target * 100))}% 떴어요</p>${rowGrid(s.row, s.target)}</div>` : ""}
+    ${s.target && !info.done ? `<div class="ctr-now"><b>${s.row + 1}<small>단 뜰 차례</small></b><p><strong>${s.row} / ${s.target}단</strong>${Math.min(100, Math.round(s.row / s.target * 100))}% 떴어요</p>${rowBar(s.row, s.target)}</div>` : ""}
 `;
+  html += chartHint(s);
   // 도안을 보며 뜨는 작품은 도안이 먼저, 나머지는 '이번 단 뜨는 법'이 먼저예요
   const pic = progressHTML(s, rx, info), chartFirst = FILETS[s.pid] || ["cat", "doily", "butterfly"].includes(s.pid);
   let how = "", more = "";
@@ -187,7 +195,7 @@ function renderForm() {
   $("cnt-out").textContent = form.count + "개";
 }
 
-const TABS = ["counter", "projects", "patterns", "mine", "basket"];
+const TABS = ["counter", "projects", "patterns", "basket"];
 function renderNav() {
   TABS.forEach(t => {
     $("v-" + t).hidden = state.tab !== t;
@@ -195,15 +203,16 @@ function renderNav() {
   });
   ["knit", "crochet"].forEach(k => $("craft-" + k).setAttribute("aria-pressed", String(state.craft === k)));
   $("v-guide").hidden = !(state.tab === "patterns" && state.pview === "guide");   // 기호 사전은 무늬 탭 안에 있어요
-  document.querySelector(".topbar").classList.toggle("no-craft", !["projects", "patterns"].includes(state.tab));   // 대바늘/코바늘은 고를 게 있는 화면에서만
+  document.querySelector(".topbar").classList.toggle("no-craft", !(state.tab === "patterns" || state.tab === "projects" && pjCrafts().length > 1));   // 대바늘/코바늘은 고를 게 있는 화면에서만
   barDetail();
   const bc = $("badge-counter"); const n = nowItems().filter(x => !x.done).length; bc.hidden = !n; bc.textContent = n;
 }
 function render() {
+  if (state.tab === "mine") { state.tab = "projects"; state.cat = "own"; }   // 예전 '내 도안' 메뉴는 '도안' 안에 있어요
+  if (state.tab === "projects") { const cs = pjCrafts(); if (cs.length === 1) state.craft = cs[0]; }
   renderNav();
   if (state.tab === "basket") renderBasket();
   if (state.tab === "patterns") { renderPatterns(); if (state.pview === "guide") renderGuide(); }
-  if (state.tab === "mine") renderMine();
   if (state.tab === "projects") renderProjects();
   if (state.tab === "counter") { renderCounter(); keepWake(); }
   if (!$("sheet-pat").hidden) renderDetail();

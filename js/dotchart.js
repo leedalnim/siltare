@@ -52,7 +52,6 @@ function dotDraw(cv, d, opt = {}) {
   if (cur >= 0) for (let r = 0; r < d.h; r++) {
     const fromBottom = d.h - 1 - r, y = T + r * cs;
     if (fromBottom < cur) { ctx.fillStyle = "rgba(108,203,156,.35)"; ctx.fillRect(L, y, d.w * cs, cs); }
-    else if (fromBottom > cur) { ctx.fillStyle = "rgba(23,20,31,.62)"; ctx.fillRect(L, y, d.w * cs, cs); }
   }
   // 칸 선: 5칸마다 굵게
   for (let c = 0; c <= d.w; c++) { const bold = c % 5 === 0 || c === d.w; ctx.strokeStyle = bold ? "rgba(0,0,0,.55)" : "rgba(0,0,0,.18)"; ctx.lineWidth = bold ? 1.4 : 1; ctx.beginPath(); ctx.moveTo(L + c * cs + .5, T); ctx.lineTo(L + c * cs + .5, T + d.h * cs); ctx.stroke(); }
@@ -196,7 +195,7 @@ function dotSave() {
   if (old) Object.assign(old, data, { row: Math.min(old.row || 0, d.h) });
   else myPats.push(Object.assign({ id: "d" + Date.now().toString(36), row: 0, created: Date.now() }, data));
   if (!mySave()) return;   // 저장 공간 부족 — 그림은 그대로 두고 알림만
-  dotDraft(false); d.base = null; closeSheets(); if (!d.fromPr) { state.tab = "mine"; state.mcat = "all"; } saveLocal(); render(); toast(`${dotChartName(d.kind)}을 ${old ? "고쳤어요" : "저장했어요"}`);
+  dotDraft(false); d.base = null; closeSheets(); if (!dotCur()) { state.tab = "projects"; state.cat = d.fromPr ? state.cat : "own"; } saveLocal(); render(); if (d.fromPr && !dotCur()) { state.craft = "crochet"; openProj(d.fromPr); } toast(`${dotChartName(d.kind)}을 ${old ? "고쳤어요" : "저장했어요"}`);
 }
 
 // ----- 보면서 뜨기 -----
@@ -210,9 +209,7 @@ function dotOpenView(p) {
   myView.id = p.id; $("mypat-h").textContent = p.name;
   if (dotView.pid !== p.id) { dotView.pid = p.id; dotView.st = dotKindOf(p) === "crochet" ? "sc" : "knit"; }   // 처음 열 때 기법에 맞는 코 모양으로
   if (dotKindOf(p) === "filet") dotView.mode = "chart";   // 방안뜨기는 '떴을 때 모습'(겉뜨기·짧은뜨기)이 맞지 않아서 도안만
-  const row = Math.min(p.row || 0, p.h), done = row >= p.h, pct = Math.round(row / p.h * 100);
-  const now = done ? `<div class="dot-now done"><b>다 떴어요!</b><span>${p.h}단 완성</span></div>`
-    : (() => { const r = dotRuns(p, row); return `<div class="dot-now"><div class="dn-hd"><b>지금 ${row + 1}단</b><span>${r.rtl ? "← 오른쪽부터" : "왼쪽부터 →"}</span></div><div class="runs">${r.html}</div></div>`; })();
+  const row = Math.min(p.row || 0, p.h), done = row >= p.h;
   const knit = dotView.mode === "knit", [rx, ry] = dotView.rep, ymap = p.ymap || {};
   const vpal = p.pal.map((h, i) => { const y = ymap[i] && state.yarns.find(v => v.id === ymap[i]); return y ? yarnHex(y) : h; });
   const vtabs = `<div class="seg dot-vmode" role="group" aria-label="보기"><button type="button" data-dot-vmode="chart" aria-pressed="${!knit}">칸 도안</button><button type="button" data-dot-vmode="knit" aria-pressed="${knit}">떴을 때 모습</button></div>`;
@@ -226,16 +223,13 @@ function dotOpenView(p) {
         <select data-knit-map="${i}" aria-label="${i + 1}번 색을 뜰 실"><option value="" data-sw="background:${h}">원래 색</option>${state.yarns.map(y => `<option value="${y.id}" data-sw="${yarnSw(y)}"${ymap[i] === y.id ? " selected" : ""}>${esc(yarnLabel(y))}</option>`).join("")}</select></label>`).join("")}
         ${Object.values(ymap).some(Boolean) ? `<button type="button" class="ghost-btn" data-knit-reset>원래 색으로</button>` : ""}</div>`
     : `<div class="dot-wrap view"><canvas id="dot-vcv" aria-label="${dotChartName(p.kind)} ${p.w}코 × ${p.h}단"></canvas></div>
-    <div class="dot-vtools"><button type="button" data-dot-vsym aria-pressed="${dotView.sym}">기호 ${dotView.sym ? "켜짐" : "꺼짐"}</button><span class="my-hint">초록 ✓ 다 뜬 단 · 자주색 테두리 지금 단 · ◀▶ 뜨는 방향(왕복 기준)</span></div>`;
+    <div class="dot-vtools"><button type="button" data-dot-vsym aria-pressed="${dotView.sym}">기호 ${dotView.sym ? "켜짐" : "꺼짐"}</button><span class="my-hint">맨 아래가 1단, ◀▶는 뜨는 방향이에요</span></div>`;
   $("mypat-body").innerHTML = `${dotRefRow(p.fromPr)}${vtabsShown}${vbody}
-    ${now}
-    <div class="my-ctr"><span class="label">단수 세기 · ${p.w}코 × ${p.h}단</span><div class="my-ctr-row"><button type="button" data-dot-row="-1" aria-label="한 단 빼기"${row ? "" : " disabled"}>−</button>
-      <output aria-live="polite"><b>${row}</b>단 <small>/ ${p.h}단</small></output><button type="button" data-dot-row="1" class="plus" aria-label="한 단 더하기"${done ? " disabled" : ""}>+1</button></div>
-      <div class="pbar"><i style="width:${pct}%"></i></div></div>
+    <div class="dot-go"><button type="button" class="primary wide" data-dot-start="${p.id}">${done ? "다 떴어요, 열어 보기" : onNow(p) ? `${row + 1}단부터 이어서 뜨기` : "이 도안으로 뜨기"}</button></div>
     <div class="my-acts"><button type="button" class="ghost-btn" data-dot-edit="${p.id}">그림 고치기</button><button type="button" class="ghost-btn danger" data-my-del="${p.id}">삭제</button></div>`;
   if ($("sheet-mypat").hidden) openSheet("sheet-mypat");
   const dd = { kind: dotKindOf(p), w: p.w, h: p.h, cells: dec(p.cells), pal: p.pal };
-  requestAnimationFrame(() => knit ? knitDraw($("dot-kcv"), { ...dd, pal: vpal }, { rx, ry, row: rx === 1 && ry === 1 ? row : null, maxH: 420, stitch: dotView.st }) : dotDraw($("dot-vcv"), dd, { row, sym: dotView.sym }));
+  requestAnimationFrame(() => knit ? knitDraw($("dot-kcv"), { ...dd, pal: vpal }, { rx, ry, row: rx === 1 && ry === 1 ? row : null, maxH: 420, stitch: dotView.st }) : dotDraw($("dot-vcv"), dd, { row: row ? row : null, sym: dotView.sym }));
 }
 
 // ----- 색 편집 팝업 -----
@@ -289,7 +283,6 @@ document.addEventListener("click", e => {
   if (t.closest("[data-knit-toggle]")) { const on = !knitLiveOn(); try { localStorage.setItem("siltare-knit-live", on ? "on" : "off"); } catch (e) {} const box = t.closest(".knit-live"); box.classList.toggle("off", !on); box.querySelector(".kl-box").hidden = !on; t.textContent = on ? "접기" : "펼치기"; if (on) knitLive(); return; }
   if (t.closest("[data-dot-vsym]")) { dotView.sym = !dotView.sym; const p = myPats.find(x => x.id === myView.id); if (p) dotOpenView(p); return; }
   const ed = t.closest("[data-dot-edit]"); if (ed) { const p = myPats.find(x => x.id === ed.dataset.dotEdit); if (p) { closeSheets(); dotOpenEditor(p); } return; }
-  const rw = t.closest("[data-dot-row]"); if (rw) { const p = myPats.find(x => x.id === myView.id); if (p) { p.row = Math.max(0, Math.min(p.h, (p.row || 0) + (+rw.dataset.dotRow))); p.at = Date.now(); mySave(); dotOpenView(p); } return; }
 });
 document.addEventListener("input", e => {
   if (e.target.id === "dot-name") { dotEd.name = e.target.value; dotDraft(true); }

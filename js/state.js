@@ -35,7 +35,7 @@ function cleanData() {
     grams: Math.round(+y.grams), color: y.color || "unknown", texture: y.texture === "fluffy" ? "fluffy" : "smooth", label: String(y.label || "") }));
   state.sessions = (Array.isArray(state.sessions) ? state.sessions : []).filter(s => s && s.id && PATTERNS[s.craft] && PATTERNS[s.craft].some(p => p.id === s.pid))
     .map(s => ({ ...s, cols: Array.isArray(s.cols) ? s.cols : [], row: Math.max(0, parseInt(s.row, 10) || 0), st: Math.max(0, parseInt(s.st, 10) || 0) }));
-  if (state.sess && !state.sessions.some(s => s.id === state.sess)) state.sess = null;
+  if (state.sess && !String(state.sess).startsWith("my:") && !state.sessions.some(s => s.id === state.sess)) state.sess = null;
   if (!state.stars || typeof state.stars !== "object") state.stars = {};
   state.myProj = (Array.isArray(state.myProj) ? state.myProj : []).filter(x => x && x.id && x.name && (x.craft === "knit" || x.craft === "crochet"))
     .map(x => ({ id: String(x.id), name: String(x.name).slice(0, 30), craft: x.craft, w: +x.w > 0 ? +x.w : 20, l: +x.l > 0 ? +x.l : 20, round: !!x.round }));
