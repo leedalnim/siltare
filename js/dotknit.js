@@ -11,19 +11,26 @@ function dotStart(id) {
   confirmState = null; closeSheets(); state.sess = "my:" + id; state.tab = "counter"; saveLocal(); render(); scroller().scrollTo(0, 0);
 }
 const dotCur = () => String(state.sess || "").startsWith("my:") ? myPats.find(p => isDot(p) && p.id === state.sess.slice(3)) || null : null;
+// 좌우 반전: 고양이 커튼 도안과 똑같이 짝수 단 → 홀수 단 → 끔. 도안마다 따로 기억해요(p.flip)
+const dkFlip = p => FLIP_NEXT[p.flip] ? p.flip : filetFlipDefault();
+const dkBack = p => { const f = dkFlip(p); return k => f === "odd" ? k % 2 === 1 : k % 2 === 0; };
+let dkZoom = false;
 function dotCounter(p) {
-  const row = Math.min(p.row || 0, p.h), done = row >= p.h, r = done ? null : dotRuns(p, row), nx = row + 1 < p.h, resetC = isConfirming("reset", p.id);
+  const row = Math.min(p.row || 0, p.h), done = row >= p.h, flip = dkFlip(p), back = dkBack(p), mir = !done && flip !== "off" && back(row + 1), r = done ? null : dotRuns(p, row, back), nx = row + 1 < p.h, resetC = isConfirming("reset", p.id);
   const pr = p.fromPr && Object.values(PROJECTS).flat().find(x => x.id === p.fromPr);
   $("v-counter").innerHTML = `<div class="ctr-head"><div><h2 id="h-counter">${esc(p.name)}</h2><span>직접 그린 ${dotChartName(p.kind)}, ${p.w}칸 × ${p.h}단</span></div></div>
     ${done ? "" : `<div class="ctr-now"><b>${row + 1}<small>단 뜰 차례</small></b><p><strong>${row} / ${p.h}단</strong>${Math.round(row / p.h * 100)}% 떴어요</p>${rowBar(row, p.h)}</div>`}
     <div class="ctr-card dk-card${done ? " done" : ""}" aria-live="polite">${done ? `<span class="label">${p.h}단 완료</span><div class="big">완성!</div><p class="inst">도안의 마지막 단까지 다 떴어요.</p>`
-      : `<div class="dn-hd"><span class="label">${row + 1}단은 이렇게 떠요</span><span>${r.rtl ? "← 오른쪽부터" : "왼쪽부터 →"}</span></div><div class="runs">${r.html}</div>${dotKindOf(p) === "filet" ? `<p class="next">✕는 채운 칸, 흰 칸은 빈 칸이에요</p>` : ""}${nx ? "" : `<p class="next">이 단이 마지막이에요</p>`}`}</div>
-    <div class="dot-wrap view"><canvas id="dk-cv" role="img" aria-label="${dotChartName(p.kind)}, 지금 ${row + 1}단"></canvas></div>
+      : `<div class="dn-hd"><span class="label">${row + 1}단은 이렇게 떠요</span><span>${mir ? "← 오른쪽부터 (뒤집은 면)" : r.rtl ? "← 오른쪽부터" : "왼쪽부터 →"}</span></div><div class="runs">${r.html}</div>${dotKindOf(p) === "filet" ? `<p class="next">✕는 채운 칸, 흰 칸은 빈 칸이에요</p>` : ""}${nx ? "" : `<p class="next">이 단이 마지막이에요</p>`}`}</div>
+    <div class="filet-tools"><button type="button" class="ghost-btn" data-dk-zoom aria-pressed="${dkZoom}">${dkZoom ? "− 화면에 맞추기" : "＋ 크게 보기"}</button>${done ? "" : `<button type="button" class="ghost-btn" data-dk-flip aria-pressed="${flip !== "off"}" title="누를 때마다 짝수 단 → 홀수 단 → 끔">${FLIP_LABEL[flip]}</button>`}</div>
+    <div class="dot-wrap view"><canvas id="dk-cv" role="img" aria-label="${dotChartName(p.kind)}, 지금 ${row + 1}단${mir ? " (좌우로 뒤집어 보기)" : ""}"></canvas></div>
+    ${mir ? `<p class="cc-cap flip-note">↔ ${row + 1}단은 편물을 뒤집어 뜨는 단이라, 내 쪽에서 보이는 대로 도안을 좌우로 뒤집어 보여 줘요.</p>` : ""}
     ${dotRefRow(p.fromPr)}
     <div class="folds">${fold("dk:" + p.id, "이 도안 설정", "", `<button type="button" class="ghost-btn" data-dot-edit="${p.id}">도안 고치기</button><button type="button" class="ghost-btn${resetC ? " danger" : ""}" data-dk-reset${row ? "" : " disabled"}>${resetC ? "한 번 더 누르면 0단으로" : "처음부터 다시 세기"}</button><button type="button" class="ghost-btn" data-dk-off>뜨는 중에서 빼기</button>`, resetC)}</div>
     <div class="ctr-dock"><button type="button" class="dock-undo" data-dk-row="-1" aria-label="1단 되돌리기"${row ? "" : " disabled"}>−1</button>${done ? `<button type="button" class="done-btn" data-sess-back>뜨는 중 목록으로</button>` : `<button type="button" class="done-btn" data-dk-row="1">${row + 1}단 다 떴어요 <span aria-hidden="true">+1</span></button>`}</div>`;
   barDetail();
-  requestAnimationFrame(() => { const cv = $("dk-cv"); if (cv) dotDraw(cv, { kind: dotKindOf(p), w: p.w, h: p.h, cells: dec(p.cells), pal: p.pal }, { row, sym: true }); });
+  requestAnimationFrame(() => { const cv = $("dk-cv"); if (!cv) return; const g = dotDraw(cv, { kind: dotKindOf(p), w: p.w, h: p.h, cells: dec(p.cells), pal: p.pal }, { row, sym: true, mir, back, zoom: dkZoom ? 2.2 : 1 });
+    if (dkZoom) { const w = cv.parentElement; w.scrollLeft = mir || !r || r.rtl ? w.scrollWidth : 0; w.scrollTop = g.T + (p.h - row - .5) * g.cs - w.clientHeight / 2; } });   // 크게 볼 땐 지금 단이 시작하는 쪽으로
 }
 // 그림이 있는 작품을 기본 뜨기로 세고 있으면: 그린 도안으로 바꾸게 알려 줘요
 function chartHint(s) {
@@ -35,6 +42,12 @@ document.addEventListener("click", e => {
   if (d.dotStart) { dotStart(d.dotStart); return; }
   if (d.dkSwap) {   // 아직 한 단도 안 센 카운터만 치워요. 센 게 있으면 그대로 둬요
     const s = curSess(); if (s && !s.row && !s.st) { state.sessions = state.sessions.filter(x => x.id !== s.id); save(); } dotStart(d.dkSwap); return; }
+  if ("dkZoom" in d || "dkFlip" in d) {
+    const c = dotCur(), y = scroller().scrollTop; if (!c) return;
+    if ("dkZoom" in d) dkZoom = !dkZoom;
+    else { c.flip = FLIP_NEXT[dkFlip(c)]; mySave(); flipToast(c.flip); }
+    renderCounter(); scroller().scrollTop = y; if ("dkZoom" in d) requestAnimationFrame(() => { const w = document.querySelector("#v-counter .dot-wrap"); if (w) w.scrollIntoView({ block: "center" }); }); return;
+  }
   if (!("dkRow" in d || "dkReset" in d || "dkOff" in d)) return;
   const p = dotCur(); if (!p) return;
   if (d.dkRow) { p.row = Math.max(0, Math.min(p.h, (p.row || 0) + (+d.dkRow))); p.on = true; if (+d.dkRow > 0 && p.row === p.h) toast("마지막 단까지 다 떴어요!"); }

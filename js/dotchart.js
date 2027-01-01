@@ -32,7 +32,8 @@ const enc = a => a.map(v => v.toString(36)).join(""), dec = s => s.split("").map
 function dotCellSize(w, h, maxW) { return Math.max(8, Math.min(30, Math.floor(maxW / w), Math.floor(560 / h))); }
 function dotDraw(cv, d, opt = {}) {
   const wrap = cv.parentElement, maxW = Math.max(200, (wrap ? wrap.clientWidth : 340) - 60);
-  const cs = dotCellSize(d.w, d.h, maxW), L = 26, T = 2, RM = 20, BM = 16, W = L + d.w * cs + RM, H = T + d.h * cs + BM;
+  // opt.mir: 좌우로 뒤집어 보기, opt.back: k단이 뒤집은 면인지, opt.zoom: 크게 보기
+  const cs = Math.round(dotCellSize(d.w, d.h, maxW) * (opt.zoom || 1)), mir = !!opt.mir, back = opt.back || (k => k % 2 === 0), L = 26, T = 2, RM = 20, BM = 16, W = L + d.w * cs + RM, H = T + d.h * cs + BM;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
   const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -40,7 +41,7 @@ function dotDraw(cv, d, opt = {}) {
   const sym = opt.sym && cs >= 11;
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `600 ${Math.round(cs * .62)}px system-ui, sans-serif`;
   for (let r = 0; r < d.h; r++) for (let c = 0; c < d.w; c++) {
-    const v = d.cells[r * d.w + c], hex = d.pal[v] || "#FFFFFF", x = L + c * cs, y = T + r * cs;
+    const v = d.cells[r * d.w + (mir ? d.w - 1 - c : c)], hex = d.pal[v] || "#FFFFFF", x = L + c * cs, y = T + r * cs;
     if (d.kind === "filet") {   // 방안뜨기: 흰 모눈에 채운 칸은 ✕
       ctx.fillStyle = d.pal[0] || "#FFFFFF"; ctx.fillRect(x, y, cs, cs);
       if (v) { const m = cs * .2; ctx.strokeStyle = hex; ctx.lineWidth = Math.max(1.4, cs * .13); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + m, y + m); ctx.lineTo(x + cs - m, y + cs - m); ctx.moveTo(x + cs - m, y + m); ctx.lineTo(x + m, y + cs - m); ctx.stroke(); }
@@ -54,7 +55,7 @@ function dotDraw(cv, d, opt = {}) {
     if (fromBottom < cur) { ctx.fillStyle = "rgba(108,203,156,.35)"; ctx.fillRect(L, y, d.w * cs, cs); }
   }
   // 칸 선: 5칸마다 굵게
-  for (let c = 0; c <= d.w; c++) { const bold = c % 5 === 0 || c === d.w; ctx.strokeStyle = bold ? "rgba(0,0,0,.55)" : "rgba(0,0,0,.18)"; ctx.lineWidth = bold ? 1.4 : 1; ctx.beginPath(); ctx.moveTo(L + c * cs + .5, T); ctx.lineTo(L + c * cs + .5, T + d.h * cs); ctx.stroke(); }
+  for (let c = 0; c <= d.w; c++) { const bold = (mir ? d.w - c : c) % 5 === 0 || c === 0 || c === d.w; ctx.strokeStyle = bold ? "rgba(0,0,0,.55)" : "rgba(0,0,0,.18)"; ctx.lineWidth = bold ? 1.4 : 1; ctx.beginPath(); ctx.moveTo(L + c * cs + .5, T); ctx.lineTo(L + c * cs + .5, T + d.h * cs); ctx.stroke(); }
   for (let r = 0; r <= d.h; r++) { const fb = d.h - r, bold = fb % 5 === 0 || r === 0; ctx.strokeStyle = bold ? "rgba(0,0,0,.55)" : "rgba(0,0,0,.18)"; ctx.lineWidth = bold ? 1.4 : 1; ctx.beginPath(); ctx.moveTo(L, T + r * cs + .5); ctx.lineTo(L + d.w * cs, T + r * cs + .5); ctx.stroke(); }
   if (cur >= 0 && cur < d.h) { const y = T + (d.h - 1 - cur) * cs; ctx.strokeStyle = "#8A3348"; ctx.lineWidth = 3; ctx.strokeRect(L - 1, y - 1, d.w * cs + 2, cs + 2); }
   // 왼쪽: 단 번호 · 오른쪽: 뜨는 방향(왕복 기준, 1단은 오른쪽에서 시작) · 아래: 코 번호
@@ -62,10 +63,10 @@ function dotDraw(cv, d, opt = {}) {
   for (let fb = 1; fb <= d.h; fb++) {
     const y = T + (d.h - fb) * cs + cs / 2;
     if (fb === 1 || fb % 5 === 0 || fb === cur + 1) { ctx.textAlign = "right"; ctx.fillStyle = fb === cur + 1 ? "#8A3348" : fb <= cur ? "#2F9E6B" : "#6F6A7E"; ctx.fillText(fb <= cur ? "✓" : fb, L - 5, y); }
-    if (cs >= 9) { ctx.textAlign = "left"; ctx.fillStyle = fb === cur + 1 ? "#8A3348" : "rgba(111,106,126,.75)"; ctx.fillText(fb % 2 ? "◀" : "▶", L + d.w * cs + 5, y); }
+    if (cs >= 9) { ctx.textAlign = "left"; ctx.fillStyle = fb === cur + 1 ? "#8A3348" : "rgba(111,106,126,.75)"; ctx.fillText(back(fb) === mir ? "◀" : "▶", L + d.w * cs + 5, y); }
   }
   ctx.textAlign = "center"; ctx.fillStyle = "#6F6A7E";
-  for (let c = 1; c <= d.w; c++) if (c === 1 || c % 5 === 0) ctx.fillText(c, L + (c - .5) * cs, T + d.h * cs + 9);
+  for (let c = 1; c <= d.w; c++) if (c === 1 || c % 5 === 0) ctx.fillText(c, L + ((mir ? d.w + 1 - c : c) - .5) * cs, T + d.h * cs + 9);
   return { cs, L, T };
 }
 
@@ -199,8 +200,8 @@ function dotSave() {
 }
 
 // ----- 보면서 뜨기 -----
-function dotRuns(p, row) {
-  const cells = dec(p.cells), r = p.h - 1 - row, line = cells.slice(r * p.w, r * p.w + p.w), rtl = (row + 1) % 2 === 1;
+function dotRuns(p, row, back) {
+  const cells = dec(p.cells), r = p.h - 1 - row, line = cells.slice(r * p.w, r * p.w + p.w), rtl = back ? !back(row + 1) : (row + 1) % 2 === 1;
   const seq = rtl ? line.slice().reverse() : line, out = [];
   let i = 0; while (i < seq.length) { let j = i; while (seq[j] === seq[i]) j++; out.push([seq[i], j - i]); i = j; }
   return { rtl, html: out.map(([c, n]) => (dotKindOf(p) === "filet" ? `<span class="run"><i style="background:${p.pal[0]};color:${p.pal[1] || "#1D1A24"}">${dotSym("filet", c)}</i>${n}</span>` : `<span class="run"><i style="background:${p.pal[c]};color:${inkOn(p.pal[c])}">${dotSym(p.kind, c)}</i>${n}</span>`)).join("") };

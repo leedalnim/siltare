@@ -152,9 +152,9 @@ async function myOpenView(id, keepPage) {
   const m = p.mark || { y: .1, h: .08, on: true };
   const body = !src ? `<div class="empty">이 도안 파일을 찾을 수 없어요. 브라우저가 저장 공간을 비웠을 수 있어요.</div>`
     : pg.kind === "pdf" ? `<div class="my-pdfbox"><span class="my-pdf big">PDF</span><a class="primary wide" href="${src}" target="_blank" rel="noopener">PDF 열기</a><p class="my-hint">PDF는 새 창에서 열려요.</p></div>`
-    : `<div class="my-viewer"><div class="my-scroll" id="my-scroll"><div class="my-stage" id="my-stage" style="width:${myView.zoom * 100}%"><img src="${src}" alt="${esc(p.name)} 도안" draggable="false">${m.on ? `<div class="my-band" id="my-band" style="top:${m.y * 100}%;height:${m.h * 100}%"></div>` : ""}</div></div>
+    : `<div class="my-viewer"><div class="my-scroll" id="my-scroll"><div class="my-stage" id="my-stage" style="width:${myView.zoom * 100}%"><img src="${src}" alt="${esc(p.name)} 도안" draggable="false"${flipMir(p, p.row + 1) ? ` style="transform:scaleX(-1)"` : ""}>${m.on ? `<div class="my-band" id="my-band" style="top:${m.y * 100}%;height:${m.h * 100}%"></div>` : ""}</div></div>
       <div class="my-tools"><button type="button" data-my-z="-1" aria-label="작게">−</button><span>${Math.round(myView.zoom * 100)}%</span><button type="button" data-my-z="1" aria-label="크게">＋</button>
-        <span class="sp"></span><button type="button" data-my-band="toggle" aria-pressed="${!!m.on}">읽는 줄 띠</button>
+        <button type="button" data-my-flip aria-pressed="${flipOf(p) !== "off"}">${FLIP_LABEL[flipOf(p)]}</button><button type="button" data-my-band="toggle" aria-pressed="${!!m.on}">읽는 줄 띠</button>
         ${m.on ? `<button type="button" data-my-band="up" aria-label="띠 위로">▲</button><button type="button" data-my-band="down" aria-label="띠 아래로">▼</button><button type="button" data-my-band="thin" aria-label="띠 얇게">－</button><button type="button" data-my-band="thick" aria-label="띠 두껍게">＋</button>` : ""}</div>
       ${m.on ? `<p class="my-hint">도안을 톡 누르면 그 줄로 띠가 옮겨가요. 띠 밖은 흐리게 보여서 지금 줄만 보여요.</p>` : ""}</div>`;
   const tabs = p.pages.length > 1 ? `<div class="seg my-pages" role="group" aria-label="쪽">${p.pages.map((_, i) => `<button type="button" data-my-page="${i}" aria-pressed="${i === myView.page}">${i + 1}</button>`).join("")}</div>` : "";
@@ -186,6 +186,8 @@ document.addEventListener("click", e => {
   const p = myPats.find(x => x.id === myView.id);
   const z = t.closest("[data-my-z]"); if (z && p) { const i = MY_ZOOMS.indexOf(myView.zoom); myView.zoom = MY_ZOOMS[Math.max(0, Math.min(MY_ZOOMS.length - 1, i + (+z.dataset.myZ)))]; myOpenView(p.id, true); return; }
   const pg = t.closest("[data-my-page]"); if (pg && p) { myView.page = +pg.dataset.myPage; myOpenView(p.id, true); return; }
+  const keepTop = () => { const sc = $("my-scroll"), x = sc ? sc.scrollLeft : 0, y = sc ? sc.scrollTop : 0, pn = $("sheet-mypat").querySelector(".sheet-panel"), py = pn.scrollTop; return myOpenView(p.id, true).then(() => { const s2 = $("my-scroll"); if (s2) { s2.scrollLeft = x; s2.scrollTop = y; } pn.scrollTop = py; }); };
+  if (t.closest("[data-my-flip]") && p) { p.flip = FLIP_NEXT[flipOf(p)]; mySave(); flipToast(p.flip); keepTop(); return; }
   const bd = t.closest("[data-my-band]");
   if (bd && p) {
     p.mark = p.mark || { y: .1, h: .08, on: true }; const m = p.mark, a = bd.dataset.myBand;
@@ -196,7 +198,7 @@ document.addEventListener("click", e => {
     if (a === "thick") { m.h = Math.min(.3, m.h * 1.33); m.y = Math.min(m.y, 1 - m.h); }
     mySave(); const sc = $("my-scroll"), top = sc ? sc.scrollTop : 0; myOpenView(p.id, true).then(() => { const s2 = $("my-scroll"); if (s2) s2.scrollTop = top; }); return;
   }
-  const rw = t.closest("[data-my-row]"); if (rw && p) { p.row = Math.max(0, p.row + (+rw.dataset.myRow)); p.at = Date.now(); mySave(); const o = document.querySelector(".my-ctr output"); if (o) o.innerHTML = `<b>${p.row}</b>단${p.target ? ` <small>/ ${p.target}단</small>` : ""}`; const bar = document.querySelector(".my-ctr .pbar i"); if (bar && p.target) bar.style.width = Math.min(100, Math.round(p.row / p.target * 100)) + "%"; const mn = document.querySelector('[data-my-row="-1"]'); if (mn) mn.disabled = !p.row; return; }
+  const rw = t.closest("[data-my-row]"); if (rw && p) { p.row = Math.max(0, p.row + (+rw.dataset.myRow)); p.at = Date.now(); mySave(); if (flipOf(p) !== "off") { keepTop(); return; } const o = document.querySelector(".my-ctr output"); if (o) o.innerHTML = `<b>${p.row}</b>단${p.target ? ` <small>/ ${p.target}단</small>` : ""}`; const bar = document.querySelector(".my-ctr .pbar i"); if (bar && p.target) bar.style.width = Math.min(100, Math.round(p.row / p.target * 100)) + "%"; const mn = document.querySelector('[data-my-row="-1"]'); if (mn) mn.disabled = !p.row; return; }
   const ed = t.closest("[data-my-edit]"); if (ed && p) {
     const nm = prompt("도안 이름", p.name); if (nm === null) return;
     const mm = prompt("메모", p.memo || ""); const tg = prompt("목표 단수 (비우면 없음)", p.target || "");

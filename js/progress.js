@@ -2,6 +2,24 @@
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || "#888888";
 // 단수 세기 맨 위 '뜨는 모습': 무늬 확대 / 기호 도안 / 전체 편물(또는 단계)
 const ctrUI = { view: null };
+// 받은 도안·사진은 있는데 칸 도안은 없는 필레 작품: 기본 뜨기 그림 대신 받은 그림을 먼저 보여 줘요
+const REF_PICS = { catbookmark: "받은 도안", catfiletpouch: "받은 사진" };
+// ----- 모든 도안에 똑같이 붙는 도구: 크게 보기 · 좌우 반전 -----
+const flipOf = o => FLIP_NEXT[o.flip] ? o.flip : "off";   // 커튼·그린 도안은 각자 기본값이 따로 있어요
+const flipMir = (o, k) => { const f = flipOf(o); return f !== "off" && (f === "odd" ? k % 2 === 1 : k % 2 === 0); };
+function chartTools(s, body, done) {
+  const mir = !done && flipMir(s, s.row + 1), big = filetUI.scale > 1.05;
+  body = body.replace(/<button type="button" class="ghost-btn" data-filet-z[^]*?<\/button>/, "").replace('<div class="filet-tools"></div>', "")
+    .replace(/class="(cchart-card|chart-scroll)[^"]*"(?: data-filet-scroll style="[^"]*")?/, (m, c) => `class="${c} filet-scroll" data-filet-scroll style="--fz:${filetUI.scale}"`);
+  return `<div class="cchart xf${mir ? " mir" : ""}"><div class="filet-tools"><button type="button" class="ghost-btn" data-filet-z aria-pressed="${big}">${big ? "− 화면에 맞추기" : "＋ 크게 보기"}</button>${done ? "" : `<button type="button" class="ghost-btn" data-xflip aria-pressed="${flipOf(s) !== "off"}" title="누를 때마다 짝수 단 → 홀수 단 → 끔">${FLIP_LABEL[flipOf(s)]}</button>`}</div>${body}
+    ${mir ? `<p class="cc-cap flip-note">↔ ${s.row + 1}단은 편물을 뒤집어 뜨는 단이라, 내 쪽에서 보이는 대로 도안을 좌우로 뒤집어 보여 줘요.</p>` : ""}</div>`;
+}
+const flipToast = f => toast(f === "off" ? "좌우 반전을 껐어요" : `${f === "even" ? "짝수" : "홀수"} 단을 좌우로 뒤집어 보여 줘요`);
+document.addEventListener("click", e => {
+  if (!(e.target.closest && e.target.closest("[data-xflip]"))) return;
+  const s = curSess(), y = scroller().scrollTop; if (!s) return;
+  s.flip = FLIP_NEXT[flipOf(s)]; save(); flipToast(s.flip); renderCounter(); scroller().scrollTop = y;
+});
 function ctrViews(s, rx) {
   const kind = rx.once ? "once" : (rx.tail || !s.w) ? "tail" : "meas";
   if (s.pid === "cat") return { kind, list: [["chart", "도안"], ["rows", "단별 읽기"]] };
@@ -9,6 +27,7 @@ function ctrViews(s, rx) {
   if (FILETS[s.pid]) return { kind, list: [["dot", "방안 도안"], ["img", "원본"], ...(filetUse(s.pid).photo ? [["photo", "완성 사진"]] : []), ["rows", "단별 읽기"]] };
   if (s.pid === "doily") return { kind, list: [["chart", "기호 도안"], ["rows", "단별 읽기"]] };
   if (s.pid === "butterfly") return { kind, list: [["chart", "기호 도안"], ["plan", "구성도"], ["photo", "완성 사진"], ["rows", "단별 읽기"]] };
+  if (REF_PICS[s.proj]) return { kind, list: [["ref", REF_PICS[s.proj]], ["chart", "뜨기 기호"], ["rows", "단별 읽기"]] };
   return { kind, list: [["pat", "무늬 확대"], ["chart", chartLabel(s.craft, s.pid)], ...(kind === "meas" ? [["all", "전체 편물"]] : []), ["rows", "단별 읽기"]] };
 }
 function ctrChartBody(s, rx, info) {
@@ -46,6 +65,7 @@ function progressHTML(s, rx, info) {
   if (FILETS[s.pid]) filetUse(s.pid), filetUI.flip = FLIP_NEXT[s.flip] ? s.flip : filetFlipDefault();   // 이 카운터의 뒤집은 면 설정
   if (FILETS[s.pid] && ["dot", "img", "photo"].includes(view)) { filetUI.v = view; body = filetChartHTML(info.done ? -1 : s.row, { noSeg: true, noNow: true }); }
   else if (s.pid === "butterfly" && ["chart", "plan", "photo"].includes(view)) { bfUI.v = view; body = bflyChartHTML(info.done ? -1 : s.row, { noSeg: true }); }
+  else if (view === "ref") { const pr = projFind(s.craft, s.proj); body = `<div class="cchart"><div class="cchart-card"><img class="ref-pic" src="${pr.orig || pr.photo}" alt="${esc(pr.name)} ${REF_PICS[s.proj]}"></div></div>`; }
   else if (view === "rows") body = ctrRowsHTML(s, rx, info, kind);
   else if (view === "pat") body = `<canvas class="prog-cv pw" data-pw="${s.id}" style="height:280px" role="img" aria-label="무늬 확대: ${s.row}단까지 떴어요"></canvas><p class="cc-cap">초록 막대 = 다 뜬 단, 굵은 줄 = 지금 단, 흐림 = 아직이에요. +1을 누르면 지금 단이 한 줄 올라가요.</p>`;
   else if (view === "chart") body = ctrChartBody(s, rx, info);
@@ -57,6 +77,7 @@ function progressHTML(s, rx, info) {
     const all = [...(rx.setup || []), ...rx.rows];
     body = `<ol class="rowlist" aria-label="단 진행 상황">${all.map((r, i) => `<li class="${i < s.row ? "done" : i === s.row ? "now" : "todo"}"><span class="sn">${i < s.row ? "✓" : i + 1}</span><span class="st-t">${esc(r.t)}</span></li>`).join("")}</ol>`;
   } else body = `<div class="steps" aria-label="단 진행 상황">${Array.from({ length: Math.min(s.target, 60) }, (_, i) => `<span class="${i < s.row ? "done" : i === s.row ? "now" : "todo"}">${i + 1}</span>`).join("")}</div>`;
+  if (!FILETS[s.pid] && ["chart", "plan", "ref"].includes(view) && !body.includes("empty-chart")) body = chartTools(s, body, info.done);
   // 그림 설명은 '보는 법'에 모아 접어 둬요 (뒤집은 단 안내만 바로 보여요)
   const caps = []; body = body.replace(/<p class="cc-cap">([^]*?)<\/p>/g, (m, t) => { caps.push(t); return ""; });
   return `<div class="prog">${seg}${body}${caps.length ? `<details class="fd tiny" data-fold="cap"${folds.cap ? " open" : ""}><summary><span>보는 법</span></summary><p class="cc-cap">${caps.join("<br>")}</p></details>` : ""}${stats}${bar}</div>`;
