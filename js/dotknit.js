@@ -59,18 +59,25 @@ document.addEventListener("click", e => {
 // ----- 직접 그려 보내 준 도안을 어느 기기에서나 보이게 한 번만 넣어요 -----
 // 같은 이름이나 같은 그림이 이미 있으면 넣지 않고, 지우면 다시 생기지 않아요.
 const MY_CHARTS = [
-  { id: "g-catcover1", name: "고양이 필레 책커버", fromPr: "catfiletcover", w: 27, h: 18, cells: "000000000000010000000000000001000000000010000000000100010100000100010001000001010001000001010010010100000100000000000100010001000000000001000100000010000001000100001111100010010010001111100001111110100010001011111100001010110100010001011111100001111110010010010011111100000111100010010010001111000000111110001010100011111000000111111101010101111111000000111111110010011111111000000111111110010011111111000000110011110010011110011000001110111110010011111011100000000000000010000000000000" },
+  { id: "g-catcover1", name: "고양이 필레 책커버", fromPr: "catfiletcover", w: 27, h: 22, cells: "000000000000010000000000000000001100000010000001100000000011000000010000000110000000011001000010000100110000000011111000010000111110000001001110000010000011100100010100000100010001000001010001000001010010010100000100000000000100010001000000000001000100000010000001000100001111100010010010001111100001111110100010001011111100001010110100010001011111100001111110010010010011111100000111100010010010001111000000111110001010100011111000000111111101010101111111000000111111110010011111111000000111111110010011111111000000110011110010011110011000001110111110010011111011100000000000000010000000000000",
+    up: "moon22", prev: "000000000000010000000000000001000000000010000000000100010100000100010001000001010001000001010010010100000100000000000100010001000000000001000100000010000001000100001111100010010010001111100001111110100010001011111100001010110100010001011111100001111110010010010011111100000111100010010010001111000000111110001010100011111000000111111101010101111111000000111111110010011111111000000111111110010011111111000000110011110010011110011000001110111110010011111011100000000000000010000000000000" },
   { id: "g-catcover2", name: "고양이필레 책커버2", w: 27, h: 18, cells: "000000000000010000000000000000000000000010000000000000000100010000010000010001000000110110010010010011011000001111110101010101011111100001111111010010010111111100001011011000010000111111100001111111010010010111111100000111110101010101011111000000011100101010101001110000000111110010010010011111000000111111001010100111111000000111111101010101111111000000111111111010111111111000000111111111010111111111000000110110111010111011011000000110111111010111111011000000000000000010000000000000" }
 ];
 (function () {
   const KEY = "siltare-charts-given"; let had = []; try { had = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
   if (!Array.isArray(had)) had = [];
-  const nm = s => String(s || "").replace(/\s/g, ""), todo = MY_CHARTS.filter(c => !had.includes(c.id)); if (!todo.length) return;
-  const add = todo.filter(c => !myPats.some(p => p.id === c.id || isDot(p) && (nm(p.name) === nm(c.name) || p.w === c.w && p.cells === c.cells)));
-  if (add.length) {
-    const before = myPats;
-    myPats = myPats.concat(add.map((c, i) => { const pal = ["#FFFFFF", "#1D1A24"]; return { type: "dot", kind: "filet", row: 0, target: c.h, craft: "any", pages: [], created: Date.now() + i, ...c, pal, thumb: dotThumb({ w: c.w, h: c.h, cells: dec(c.cells), pal }) }; }));
-    if (!mySave()) { myPats = before; return; }
-  }
-  try { localStorage.setItem(KEY, JSON.stringify(had.concat(todo.map(c => c.id)))); } catch (e) {}
+  const nm = s => String(s || "").replace(/\s/g, ""), pal = () => ["#FFFFFF", "#1D1A24"], pic = c => dotThumb({ w: c.w, h: c.h, cells: dec(c.cells), pal: pal() });
+  // 도안이 바뀌면(up): 받은 그대로인 도안만 새 그림으로 바꿔요. 위로만 늘려서 센 단수는 그대로예요. 직접 고친 도안은 건드리지 않고 새 도안을 따로 넣어요
+  const ups = MY_CHARTS.filter(c => c.up && !had.includes(c.up)), todo = MY_CHARTS.filter(c => !had.includes(c.id)), extra = [], keep = JSON.stringify(myPats);
+  ups.forEach(c => {
+    if (myPats.some(p => p.cells === c.cells)) return;
+    const same = myPats.filter(p => isDot(p) && p.w === c.w && p.cells === c.prev);
+    same.forEach(p => Object.assign(p, { h: c.h, target: c.h, cells: c.cells, thumb: dotThumb({ w: c.w, h: c.h, cells: dec(c.cells), pal: p.pal }) }));
+    if (!same.length && myPats.some(p => isDot(p) && nm(p.name) === nm(c.name))) extra.push({ ...c, id: c.id + "-" + c.up, name: c.name + " (달)" });
+  });
+  if (!todo.length && !ups.length) return;
+  const add = todo.filter(c => !myPats.some(p => p.id === c.id || isDot(p) && (nm(p.name) === nm(c.name) || p.w === c.w && p.cells === c.cells))).concat(extra);
+  myPats = myPats.concat(add.map(({ up, prev, ...c }, i) => ({ type: "dot", kind: "filet", row: 0, target: c.h, craft: "any", pages: [], created: Date.now() + i, ...c, pal: pal(), thumb: pic(c) })));
+  if (JSON.stringify(myPats) !== keep && !mySave()) { myPats = JSON.parse(keep); return; }
+  try { localStorage.setItem(KEY, JSON.stringify(had.concat(todo.map(c => c.id), ups.map(c => c.up)))); } catch (e) {}
 })();
