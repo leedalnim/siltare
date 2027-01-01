@@ -180,7 +180,7 @@ button.row .tx span { color: color-mix(in srgb, var(--ink) 78%, transparent); }
 .ncard b { font-size: 14.5px; font-weight: 600; line-height: 1.35; word-break: keep-all; } .ncard span { font-size: 13px; color: var(--muted); }
 
 /* 그린 도안 보면서 뜨기 · 도안 카드 */
-.gmain.dot img, .ncard .dot img { background: #fff; object-fit: contain; image-rendering: pixelated; padding: 10px; box-sizing: border-box; }
+.gmain.dot img, .ncard .dot img, .ncard img.ct { background: #fff; object-fit: contain; image-rendering: pixelated; padding: 10px; box-sizing: border-box; }
 .gmain .my-pdf, .ncard .my-pdf { display: grid; place-items: center; aspect-ratio: 1; border-radius: 9px; background: var(--card); }
 .dk-card .dn-hd { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; } .dk-card .runs { margin-top: 10px; } .dk-card .run { background: var(--card); }
 .own-chart { display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: var(--s2); } .own-chart p { margin: 0; font-size: 14px; line-height: 1.5; } .own-chart p b { display: block; font-size: 16.5px; }
